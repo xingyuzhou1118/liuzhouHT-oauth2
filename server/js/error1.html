@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录问题排查 | 恒泰气体统一认证平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0F1A2F;
+            --secondary-dark: #1A2745;
+            --primary-blue: #1890FF;
+            --accent-teal: #13C2C2;
+            --accent-gold: #FAAD14;
+            --accent-red: #FF4D4F;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image:
+                    radial-gradient(circle at 20% 30%, rgba(24, 144, 255, 0.1) 0%, transparent 25%),
+                    radial-gradient(circle at 80% 70%, rgba(19, 194, 194, 0.1) 0%, transparent 25%);
+        }
+
+        .error-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .error-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .error-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .error-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--accent-red), #ff7875);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            box-shadow: 0 8px 25px rgba(255, 77, 79, 0.3);
+        }
+
+        .error-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), #ffccc7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .error-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .troubleshoot-grid {
+            display: grid;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .trouble-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .trouble-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .trouble-item.account {
+            border-left-color: var(--accent-red);
+        }
+
+        .trouble-item.server {
+            border-left-color: var(--primary-blue);
+        }
+
+        .trouble-item.network {
+            border-left-color: var(--accent-teal);
+        }
+
+        .trouble-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .account .trouble-icon { color: var(--accent-red); }
+        .server .trouble-icon { color: var(--primary-blue); }
+        .network .trouble-icon { color: var(--accent-teal); }
+
+        .trouble-content h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .trouble-content p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .solution {
+            background: rgba(19, 194, 194, 0.1);
+            border: 1px solid rgba(19, 194, 194, 0.2);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-top: 10px;
+        }
+
+        .solution strong {
+            color: var(--accent-teal);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .error-footer {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(24, 144, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .error-card {
+                padding: 25px;
+            }
+
+            .trouble-item {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="error-container">
+    <div class="error-card">
+        <div class="error-header">
+            <div class="error-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h1>登录遇到问题？</h1>
+            <p>请根据以下提示排查登录失败的原因</p>
+        </div>
+
+        <div class="troubleshoot-grid">
+            <!-- 问题1：账号密码错误 -->
+            <div class="trouble-item account">
+                <div class="trouble-icon">
+                    <i class="fas fa-key"></i>
+                </div>
+                <div class="trouble-content">
+                    <h3>1. 检查账号密码是否正确</h3>
+                    <p>系统提示“账号或密码错误”或无法跳转到授权页面。</p>
+                    <div class="solution">
+                        <strong>解决方法：</strong>
+                        请确认输入的用户名和密码是否正确，注意区分大小写。如忘记密码，请联系系统管理员重置。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 问题2：认证服务器问题 -->
+            <div class="trouble-item server">
+                <div class="trouble-icon">
+                    <i class="fas fa-server"></i>
+                </div>
+                <div class="trouble-content">
+                    <h3>2. 确认认证服务器是否正常运行</h3>
+                    <p>页面长时间加载或提示“无法连接到认证服务”。</p>
+                    <div class="solution">
+                        <strong>解决方法：</strong>
+                        请检查认证服务器（localhost:8000）是否已启动。可尝试直接访问 <a href="http://localhost:8000" style="color: var(--accent-teal);">http://localhost:8000</a> 进行确认。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 问题3：网络错误 -->
+            <div class="trouble-item network">
+                <div class="trouble-icon">
+                    <i class="fas fa-wifi"></i>
+                </div>
+                <div class="trouble-content">
+                    <h3>3. 查看浏览器控制台是否有网络错误</h3>
+                    <p>页面显示异常或功能无法正常使用。</p>
+                    <div class="solution">
+                        <strong>解决方法：</strong>
+                        按 F12 打开浏览器开发者工具，查看“Console”和“Network”选项卡中是否有红色错误信息。如有网络请求失败，请检查网络连接或联系网络管理员。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="error-footer">
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                如果以上方法均无法解决问题，请联系系统管理员或技术支持团队。
+            </p>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="retryLogin()">
+                    <i class="fas fa-redo"></i>
+                    重新尝试登录
+                </button>
+                <button class="btn btn-secondary" onclick="goHome()">
+                    <i class="fas fa-home"></i>
+                    返回首页
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function retryLogin() {
+        alert('即将跳转到登录页面...');
+        // 实际项目中跳转到登录页
+        // window.location.href = '/login';
+    }
+
+    function goHome() {
+        alert('返回平台首页...');
+        // 实际项目中跳转到首页
+        // window.location.href = '/';
+    }
+
+    // 模拟动态加载效果
+    document.addEventListener('DOMContentLoaded', function() {
+        const items = document.querySelectorAll('.trouble-item');
+        items.forEach((item, index) => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateX(-20px)';
+
+            setTimeout(() => {
+                item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                item.style.opacity = '1';
+                item.style.transform = 'translateX(0)';
+            }, 100 + index * 200);
+        });
+    });
+</script>
+</body>
+</html>

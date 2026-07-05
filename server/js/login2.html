@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sa-OAuth2-认证中心-登录页</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.zhimg.com/jquery@3.4.1/dist/jquery.min.js"></script>
+    <script src="https://www.layuicdn.com/layer-v3.1.0/layer.js"></script>
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        :root {
+            --primary-dark: #0F1A2F;
+            --secondary-dark: #1A2745;
+            --primary-blue: #1890FF;
+            --accent-teal: #13C2C2;
+            --accent-gold: #FAAD14;
+            --accent-purple: #722ED1;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background-color: #0F1A2F;
+            background-image:
+                    radial-gradient(circle at 10% 20%, rgba(24, 144, 255, 0.1) 0%, transparent 20%),
+                    radial-gradient(circle at 90% 80%, rgba(19, 194, 194, 0.1) 0%, transparent 20%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+        }
+
+        .login-box {
+            background: rgba(26, 39, 69, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.4s ease;
+        }
+
+        .login-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h2 {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 28px;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            box-shadow: 0 10px 20px rgba(24, 144, 255, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .login-box:hover .logo {
+            transform: scale(1.05);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-group label i {
+            margin-right: 10px;
+            color: var(--primary-blue);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px 14px 45px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 42px;
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(24, 144, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(24, 144, 255, 0.4);
+        }
+
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-login:hover::before {
+            left: 100%;
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .decoration {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(24, 144, 255, 0.1) 0%, transparent 70%);
+            filter: blur(40px);
+            z-index: -1;
+        }
+
+        .decoration-1 {
+            top: -60px;
+            right: -60px;
+            width: 160px;
+            height: 160px;
+        }
+
+        .decoration-2 {
+            bottom: -80px;
+            left: -80px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(19, 194, 194, 0.1) 0%, transparent 70%);
+        }
+
+        /* 添加与zhu.html一致的动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* 滚动条样式统一 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-blue);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 30px 20px;
+            }
+
+            .login-header h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="login-container fade-in">
+    <div class="login-box">
+        <!-- 装饰元素 -->
+        <div class="decoration decoration-1"></div>
+        <div class="decoration decoration-2"></div>
+
+        <div class="login-header">
+            <div class="logo">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h2>恒泰气体统一认证中心</h2>
+            <p>请使用您的账号登录系统</p>
+        </div>
+
+        <div class="form-group">
+            <label for="name"><i class="fas fa-user"></i> 账号</label>
+            <div style="position: relative;">
+                <input type="text" id="name" name="name" class="form-control" placeholder="请输入您的账号">
+                <span class="input-icon"><i class="fas fa-user"></i></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="pwd"><i class="fas fa-key"></i> 密码</label>
+            <div style="position: relative;">
+                <input type="password" id="pwd" name="pwd" class="form-control" placeholder="请输入您的密码">
+                <span class="input-icon"><i class="fas fa-lock"></i></span>
+            </div>
+        </div>
+
+        <button type="button" class="btn-login" onclick="doLogin()">
+            <i class="fas fa-sign-in-alt"></i> 登录
+        </button>
+
+        <div class="footer">
+            <!-- <span>测试账号：sa / 123456</span> -->
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    // 页面加载完成后执行
+    $(document).ready(function() {
+        // 添加页面淡入效果
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.5s ease';
+
+        setTimeout(() => {
+            document.body.style.opacity = '1';
+        }, 100);
+
+        // 添加输入框动画效果
+        $('.form-control').focus(function() {
+            $(this).parent().css('transform', 'translateY(-2px)');
+            $(this).parent().css('transition', 'transform 0.2s ease');
+        }).blur(function() {
+            $(this).parent().css('transform', 'translateY(0)');
+        });
+
+        // 按回车键触发登录
+        $(document).keypress(function(e) {
+            if(e.which == 13) {
+                doLogin();
+            }
+        });
+    });
+
+    // 登录方法
+    function doLogin() {
+        console.log('-----------');
+        $.ajax({
+            url: '/oauth2/doLogin',
+            data: {
+                name: $('[name=name]').val(),
+                pwd: $('[name=pwd]').val()
+            },
+            dataType: 'json',
+            success: function(res) {
+                if(res.code == 200) {
+                    layer.msg('登录成功！', {icon: 1});
+                    setTimeout(function() {
+                        location.reload(true);
+                    }, 800);
+                } else {
+                    layer.alert(res.msg, {icon: 2});
+                }
+            },
+            error: function(e) {
+                console.log('error');
+            }
+        });
+    }
+</script>
+</body>
+</html>

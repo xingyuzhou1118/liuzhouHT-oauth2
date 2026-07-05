@@ -1,0 +1,89 @@
+server:
+  port: 8080
+client:
+    home-url: http://localhost:8080/home
+    logout-url: http://localhost:8080     # 添加冒号后的空格
+    security-logout-url: /security-logout
+    security:
+      default-success-url: /home
+      login-page: /login
+target:
+  server:
+    url: http://localhost:8088/zhu.html
+spring:
+  redis:
+    host: localhost
+    port: 6379
+    # password: your_password (如果需要密码)
+    database: 1
+  application:
+    name: oauth2-client
+  security:
+    oauth2:
+      client:
+        registration:
+          serve:
+            client-id: client1
+            client-secret: secret1
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: userinfo,all
+            client-name: Serve OAuth2
+            client-authentication-method: basic
+        provider:
+          serve:
+            authorization-uri: http://localhost:8000/oauth2/authorize?prompt=consent
+            token-uri: http://localhost:8000/oauth2/token
+            user-info-uri: http://localhost:8000/oauth2/userinfo
+            user-name-attribute: name
+  # 添加 Actuator 配置
+  boot:
+    actuator:
+      endpoints:
+        web:
+          exposure:
+            include: health,info,metrics,env,redis
+
+
+# Actuator 配置（与 spring 同级）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env,redis
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+    redis:
+      enabled: true
+
+logging:
+  file:
+    name: logs/spring.log
+  level:
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+    org.springframework.security.oauth2: INFO
+    org.springframework.security.web.FilterChainProxy: INFO
+    org.springframework.boot.actuate: INFO
+
+
+
+
+
+#        服务器配置
+#        provider:
+#          serve:
+#            authorization-uri: http://8.134.60.36:8000/oauth2/authorize
+##            authorization-uri: http://localhost:9000/oauth2/authorize
+##            授权地址
+#
+#            token-uri: http://8.134.60.36:8000/oauth2/token
+##            token-uri: http://localhost:9000/oauth2/token
+##            向该地址请求token，换取access token和refresh token
+#
+#            user-info-uri: http://8.134.60.36:8000/oauth2/userinfo
+##            user-info-uri: http://localhost:9000/oauth2/userinfo
+##            用户信息获取地址
+#            user-name-attribute: name

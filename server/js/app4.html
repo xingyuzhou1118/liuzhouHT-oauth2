@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务中心 - 恒泰气体统一身份认证平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0F1A2F;
+            --secondary-dark: #1A2745;
+            --primary-blue: #1890FF;
+            --accent-teal: #13C2C2;
+            --accent-gold: #FAAD14;
+            --accent-purple: #722ED1;
+            --accent-green: #52c41a;
+            --accent-red: #FF4D4F;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --transition-fast: 0.2s ease;
+            --transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                    radial-gradient(circle at 10% 20%, rgba(24, 144, 255, 0.1) 0%, transparent 20%),
+                    radial-gradient(circle at 90% 80%, rgba(19, 194, 194, 0.1) 0%, transparent 20%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 搜索和筛选区域 */
+        .filters-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            display: flex;
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px 0 0 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition-fast);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 0 12px 12px 0;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: var(--transition-fast);
+        }
+
+        .search-btn:hover {
+            opacity: 0.9;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 10px 15px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            cursor: pointer;
+            min-width: 150px;
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .filter-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .filter-tag:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .filter-tag.active {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            color: white;
+            border-color: transparent;
+        }
+
+        /* 统计卡片 */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: var(--transition-smooth);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .stat-card:nth-child(1) .stat-icon {
+            background: linear-gradient(135deg, rgba(24, 144, 255, 0.2), rgba(24, 144, 255, 0.4));
+            color: var(--primary-blue);
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background: linear-gradient(135deg, rgba(19, 194, 194, 0.2), rgba(19, 194, 194, 0.4));
+            color: var(--accent-teal);
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background: linear-gradient(135deg, rgba(250, 173, 20, 0.2), rgba(250, 173, 20, 0.4));
+            color: var(--accent-gold);
+        }
+
+        .stat-card:nth-child(4) .stat-icon {
+            background: linear-gradient(135deg, rgba(82, 196, 26, 0.2), rgba(82, 196, 26, 0.4));
+            color: var(--accent-green);
+        }
+
+        .stat-content h3 {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-content p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* 业务系统网格 */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .service-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary-blue);
+        }
+
+        .service-header {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .service-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .service-title {
+            flex: 1;
+        }
+
+        .service-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .service-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: rgba(82, 196, 26, 0.15);
+            color: var(--accent-green);
+        }
+
+        .status-coming {
+            background: rgba(250, 173, 20, 0.15);
+            color: var(--accent-gold);
+        }
+
+        .status-maintenance {
+            background: rgba(255, 77, 79, 0.15);
+            color: var(--accent-red);
+        }
+
+        .service-description {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 25px;
+            flex: 1;
+        }
+
+        .service-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .service-category {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px 12px;
+            border-radius: 15px;
+        }
+
+        .service-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(24, 144, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* 快速访问区域 */
+        .quick-access {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary-blue);
+        }
+
+        .quick-access-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .quick-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px 15px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-secondary);
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .quick-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border-color: var(--primary-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(24, 144, 255, 0.15);
+        }
+
+        .quick-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            box-shadow: 0 6px 20px rgba(24, 144, 255, 0.3);
+        }
+
+        .quick-name {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* 最近访问 */
+        .recent-access {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .recent-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            transition: var(--transition-fast);
+        }
+
+        .recent-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--glass-border);
+        }
+
+        .recent-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .recent-info {
+            flex: 1;
+        }
+
+        .recent-name {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .recent-time {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .recent-action {
+            color: var(--primary-blue);
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 8px;
+            background: rgba(24, 144, 255, 0.1);
+            border: 1px solid rgba(24, 144, 255, 0.2);
+            font-size: 0.9rem;
+            transition: var(--transition-fast);
+        }
+
+        .recent-action:hover {
+            background: rgba(24, 144, 255, 0.2);
+        }
+
+        /* 动画效果 */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 背景光效 */
+        .glow-effect {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(24, 144, 255, 0.15) 0%, transparent 70%);
+            filter: blur(60px);
+            z-index: -1;
+        }
+
+        .glow-1 {
+            top: 10%;
+            left: 10%;
+        }
+
+        .glow-2 {
+            bottom: 10%;
+            right: 10%;
+            background: radial-gradient(circle, rgba(19, 194, 194, 0.15) 0%, transparent 70%);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .services-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 992px) {
+            .filters {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-tags {
+                margin-left: 0;
+                margin-top: 15px;
+            }
+
+            .services-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+
+            .quick-access-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .stats-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .service-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .service-icon {
+                margin-bottom: 15px;
+            }
+
+            .quick-access-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            }
+
+            .filter-select {
+                min-width: 120px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-access-grid {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            }
+
+            .service-footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .service-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        /* 空状态提示 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            max-width: 500px;
+            margin: 0 auto 25px;
+        }
+    </style>
+</head>
+<body>
+<!-- 背景光效 -->
+<div class="glow-effect glow-1"></div>
+<div class="glow-effect glow-2"></div>
+
+<div class="container">
+    <div class="header fade-in">
+        <h1>服务中心</h1>
+        <p>快速访问已集成的业务系统，实现单点登录与无缝跳转</p>
+    </div>
+
+    <!-- 搜索和筛选区域 -->
+    <div class="filters-section fade-in">
+        <div class="search-box">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索业务系统、功能或描述...">
+            <button class="search-btn" id="searchBtn">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <span class="filter-label">分类筛选:</span>
+                <select class="filter-select" id="categoryFilter">
+                    <option value="all">所有分类</option>
+                    <option value="production">生产管理</option>
+                    <option value="operation">运营管理</option>
+                    <option value="data">数据分析</option>
+                    <option value="admin">行政办公</option>
+                    <option value="security">安全管理</option>
+                    <option value="finance">财务管理</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <span class="filter-label">状态筛选:</span>
+                <select class="filter-select" id="statusFilter">
+                    <option value="all">所有状态</option>
+                    <option value="active">已接入</option>
+                    <option value="coming">即将上线</option>
+                    <option value="maintenance">维护中</option>
+                </select>
+            </div>
+
+            <div class="filter-tags">
+                <div class="filter-tag active" data-tag="all">全部系统</div>
+                <div class="filter-tag" data-tag="frequent">常用系统</div>
+                <div class="filter-tag" data-tag="new">新上线</div>
+                <div class="filter-tag" data-tag="recent">最近访问</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-cards fade-in">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-server"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="totalSystems">28</h3>
+                <p>已接入系统</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="activeSystems">22</h3>
+                <p>正常运行</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="todayVisits">156</h3>
+                <p>今日访问</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="avgResponse">98.7%</h3>
+                <p>平均可用性</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 业务系统网格 -->
+    <div class="services-grid" id="servicesGrid">
+        <!-- 业务系统卡片将通过JavaScript动态生成 -->
+    </div>
+
+    <!-- 快速访问区域 -->
+    <div class="quick-access fade-in">
+        <div class="section-header">
+            <div class="section-title">
+                <i class="fas fa-bolt"></i>
+                <span>快速访问</span>
+            </div>
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                您最常使用的业务系统
+            </div>
+        </div>
+
+        <div class="quick-access-grid" id="quickAccessGrid">
+            <!-- 快速访问项将通过JavaScript动态生成 -->
+        </div>
+    </div>
+
+    <!-- 最近访问区域 -->
+    <div class="recent-access fade-in">
+        <div class="section-header">
+            <div class="section-title">
+                <i class="fas fa-history"></i>
+                <span>最近访问</span>
+            </div>
+            <button class="btn btn-secondary" id="clearRecentBtn">
+                <i class="fas fa-trash-alt"></i>
+                <span>清空记录</span>
+            </button>
+        </div>
+
+        <div class="recent-list" id="recentList">
+            <!-- 最近访问项将通过JavaScript动态生成 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // 业务系统数据
+    const businessSystems = [
+        {
+            id: 1,
+            name: "产数字化管控平台",
+            description: "生产全流程数字化管理，实时监控生产状态，优化生产调度与资源配置",
+            category: "production",
+            status: "active",
+            icon: "🏭",
+            color: "#1890FF",
+            url: "http://84n54942l8.yicp.fun/#/login?redirect=/dashboard/home",
+            frequent: true,
+            lastAccessed: "2023-10-15 14:32"
+        },
+        {
+            id: 2,
+            name: "恒泰气体后台管理系统",
+            description: "企业运营与行政管理，包括人员管理、流程审批、资源调配等核心功能",
+            category: "operation",
+            status: "active",
+            icon: "💻",
+            color: "#13C2C2",
+            url: "http://84n54942l8.yicp.fun:46586/admin-web/#/login",
+            frequent: true,
+            lastAccessed: "2023-10-14 09:15"
+        },
+        {
+            id: 3,
+            name: "数据分析平台",
+            description: "业务数据可视化分析，提供多维度报表和智能洞察，支持决策制定",
+            category: "data",
+            status: "active",
+            icon: "📊",
+            color: "#722ED1",
+            url: "http://data.hengtai.com",
+            frequent: true,
+            lastAccessed: "2023-10-13 16:45"
+        },
+        {
+            id: 4,
+            name: "合同管理系统",
+            description: "合同全生命周期管理，包括起草、审批、签署、归档和履约跟踪",
+            category: "admin",
+            status: "active",
+            icon: "📝",
+            color: "#FAAD14",
+            url: "http://contract.hengtai.com",
+            frequent: false,
+            lastAccessed: "2023-10-10 11:20"
+        },
+        {
+            id: 5,
+            name: "仓储管理系统",
+            description: "物料与库存管理，实时监控库存状态，优化仓储布局和出入库流程",
+            category: "operation",
+            status: "active",
+            icon: "📦",
+            color: "#52c41a",
+            url: "http://warehouse.hengtai.com",
+            frequent: false,
+            lastAccessed: "2023-10-08 14:10"
+        },
+        {
+            id: 6,
+            name: "物流跟踪系统",
+            description: "运输过程实时监控，路线优化，配送状态跟踪与异常预警",
+            category: "operation",
+            status: "active",
+            icon: "🚚",
+            color: "#1890FF",
+            url: "http://logistics.hengtai.com",
+            frequent: false,
+            lastAccessed: "2023-10-05 10:30"
+        },
+        {
+            id: 7,
+            name: "人力资源系统",
+            description: "员工信息与考勤管理，薪酬计算，绩效考核与培训发展",
+            category: "admin",
+            status: "active",
+            icon: "👥",
+            color: "#13C2C2",
+            url: "http://hr.hengtai.com",
+            frequent: true,
+            lastAccessed: "2023-10-03 08:45"
+        },
+        {
+            id: 8,
+            name: "设备管理系统",
+            description: "设备维护与巡检管理，预防性维护计划，设备状态监控与故障预警",
+            category: "production",
+            status: "coming",
+            icon: "🔧",
+            color: "#FAAD14",
+            url: "#",
+            frequent: false,
+            lastAccessed: null
+        },
+        {
+            id: 9,
+            name: "安全监控平台",
+            description: "企业安全态势感知，风险预警，安全事件管理与应急响应",
+            category: "security",
+            status: "active",
+            icon: "🛡️",
+            color: "#FF4D4F",
+            url: "http://security.hengtai.com",
+            frequent: false,
+            lastAccessed: "2023-09-28 15:20"
+        },
+        {
+            id: 10,
+            name: "财务管理系统",
+            description: "财务报表生成，预算管理，成本控制与财务分析",
+            category: "finance",
+            status: "active",
+            icon: "💰",
+            color: "#52c41a",
+            url: "http://finance.hengtai.com",
+            frequent: false,
+            lastAccessed: "2023-09-25 13:40"
+        },
+        {
+            id: 11,
+            name: "质量检验系统",
+            description: "产品质量检验流程管理，质量标准维护，检验报告生成与分析",
+            category: "production",
+            status: "active",
+            icon: "🔬",
+            color: "#722ED1",
+            url: "http://quality.hengtai.com",
+            frequent: false,
+            lastAccessed: "2023-09-20 11:15"
+        },
+        {
+            id: 12,
+            name: "客户关系管理系统",
+            description: "客户信息管理，销售机会跟踪，客户服务与满意度调查",
+            category: "operation",
+            status: "coming",
+            icon: "🤝",
+            color: "#1890FF",
+            url: "#",
+            frequent: false,
+            lastAccessed: null
+        },
+        {
+            id: 13,
+            name: "采购管理系统",
+            description: "采购需求管理，供应商评估，采购订单跟踪与付款管理",
+            category: "operation",
+            status: "active",
+            icon: "🛒",
+            color: "#13C2C2",
+            url: "http://procurement.hengtai.com",
+            frequent: false,
+            lastAccessed: "2023-09-15 09:30"
+        },
+        {
+            id: 14,
+            name: "项目管理系统",
+            description: "项目计划制定，任务分配，进度跟踪与资源协调",
+            category: "operation",
+            status: "active",
+            icon: "📈",
+            color: "#FAAD14",
+            url: "http://project.hengtai.com",
+            frequent: false,
+            lastAccessed: "2023-09-10 16:50"
+        },
+        {
+            id: 15,
+            name: "知识管理系统",
+            description: "企业知识库建设，文档管理，经验分享与学习资源",
+            category: "admin",
+            status: "maintenance",
+            icon: "📚",
+            color: "#722ED1",
+            url: "#",
+            frequent: false,
+            lastAccessed: "2023-09-05 14:25"
+        }
+    ];
+
+    // 快速访问系统（最常用的5个）
+    const quickAccessSystems = businessSystems
+        .filter(system => system.frequent)
+        .slice(0, 5);
+
+    // 最近访问系统（按时间排序）
+    const recentAccessSystems = businessSystems
+        .filter(system => system.lastAccessed)
+        .sort((a, b) => new Date(b.lastAccessed) - new Date(a.lastAccessed))
+        .slice(0, 5);
+
+    // 初始化页面
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('服务中心界面加载完成');
+
+        // 更新统计信息
+        updateStats();
+
+        // 渲染业务系统网格
+        renderServicesGrid(businessSystems);
+
+        // 渲染快速访问
+        renderQuickAccess(quickAccessSystems);
+
+        // 渲染最近访问
+        renderRecentAccess(recentAccessSystems);
+
+        // 绑定搜索功能
+        document.getElementById('searchBtn').addEventListener('click', performSearch);
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // 绑定筛选功能
+        document.getElementById('categoryFilter').addEventListener('change', filterServices);
+        document.getElementById('statusFilter').addEventListener('change', filterServices);
+
+        // 绑定标签筛选
+        document.querySelectorAll('.filter-tag').forEach(tag => {
+            tag.addEventListener('click', function() {
+                document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                filterServices();
+            });
+        });
+
+        // 绑定清空最近访问记录
+        document.getElementById('clearRecentBtn').addEventListener('click', function() {
+            if (confirm('确定要清空最近访问记录吗？')) {
+                // 在实际应用中，这里会清空本地存储或调用API
+                document.getElementById('recentList').innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-history"></i>
+                            <h3>暂无最近访问记录</h3>
+                            <p>访问过的业务系统将显示在这里</p>
+                        </div>
+                    `;
+                showNotification('最近访问记录已清空', 'success');
+            }
+        });
+
+        // 添加页面加载动画
+        const fadeElements = document.querySelectorAll('.fade-in');
+        fadeElements.forEach((el, index) => {
+            el.style.animationDelay = `${0.1 + index * 0.1}s`;
+        });
+
+        // 模拟动态统计数据更新
+        simulateDynamicStats();
+    });
+
+    // 更新统计信息
+    function updateStats() {
+        const totalSystems = businessSystems.length;
+        const activeSystems = businessSystems.filter(s => s.status === 'active').length;
+
+        document.getElementById('totalSystems').textContent = totalSystems;
+        document.getElementById('activeSystems').textContent = activeSystems;
+    }
+
+    // 模拟动态统计数据
+    function simulateDynamicStats() {
+        // 模拟今日访问量变化
+        let todayVisits = 156;
+        const todayVisitsElement = document.getElementById('todayVisits');
+
+        setInterval(() => {
+            // 随机增加或减少访问量
+            const change = Math.floor(Math.random() * 5) - 2; // -2到2之间的随机数
+            todayVisits = Math.max(120, todayVisits + change);
+            todayVisitsElement.textContent = todayVisits;
+        }, 10000);
+
+        // 模拟平均可用性变化
+        let avgResponse = 98.7;
+        const avgResponseElement = document.getElementById('avgResponse');
+
+        setInterval(() => {
+            // 随机微小变化
+            const change = (Math.random() * 0.2) - 0.1; // -0.1到0.1之间的随机数
+            avgResponse = Math.min(99.9, Math.max(97, avgResponse + change));
+            avgResponseElement.textContent = avgResponse.toFixed(1) + '%';
+        }, 15000);
+    }
+
+    // 渲染业务系统网格
+    function renderServicesGrid(systems) {
+        const grid = document.getElementById('servicesGrid');
+
+        if (systems.length === 0) {
+            grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i class="fas fa-search"></i>
+                        <h3>未找到相关系统</h3>
+                        <p>请尝试其他搜索关键词或筛选条件</p>
+                        <button class="btn btn-primary" onclick="resetFilters()">
+                            <i class="fas fa-redo"></i>
+                            <span>重置筛选</span>
+                        </button>
+                    </div>
+                `;
+            return;
+        }
+
+        grid.innerHTML = systems.map(system => `
+                <div class="service-card fade-in" data-category="${system.category}" data-status="${system.status}" data-frequent="${system.frequent}">
+                    <div class="service-header">
+                        <div class="service-icon" style="background: linear-gradient(135deg, ${system.color}40, ${system.color}80); color: ${system.color};">
+                            ${system.icon}
+                        </div>
+                        <div class="service-title">
+                            <div class="service-name">${system.name}</div>
+                            <span class="service-status ${getStatusClass(system.status)}">
+                                ${getStatusText(system.status)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="service-description">
+                        ${system.description}
+                    </div>
+
+                    <div class="service-footer">
+                        <span class="service-category">${getCategoryText(system.category)}</span>
+                        <div class="service-actions">
+                            ${system.status === 'active' ? `
+                                <button class="btn btn-primary" onclick="accessSystem(${system.id})">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    <span>立即访问</span>
+                                </button>
+                            ` : system.status === 'coming' ? `
+                                <button class="btn btn-secondary" onclick="showComingSoon(${system.id})">
+                                    <i class="fas fa-clock"></i>
+                                    <span>即将上线</span>
+                                </button>
+                            ` : `
+                                <button class="btn btn-secondary" onclick="showMaintenance(${system.id})">
+                                    <i class="fas fa-tools"></i>
+                                    <span>维护中</span>
+                                </button>
+                            `}
+
+                            <button class="btn btn-secondary" onclick="addToQuickAccess(${system.id})" ${system.frequent ? 'disabled style="opacity:0.5; cursor:default;"' : ''}>
+                                <i class="fas fa-star"></i>
+                                <span>${system.frequent ? '已收藏' : '收藏'}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    // 渲染快速访问
+    function renderQuickAccess(systems) {
+        const grid = document.getElementById('quickAccessGrid');
+
+        if (systems.length === 0) {
+            grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i class="fas fa-star"></i>
+                        <h3>暂无常用系统</h3>
+                        <p>将系统添加到"快速访问"后，将显示在这里</p>
+                    </div>
+                `;
+            return;
+        }
+
+        grid.innerHTML = systems.map(system => `
+                <a href="${system.url}" class="quick-item" target="_blank" onclick="trackAccess(${system.id})">
+                    <div class="quick-icon">
+                        ${system.icon}
+                    </div>
+                    <div class="quick-name">${system.name}</div>
+                </a>
+            `).join('');
+    }
+
+    // 渲染最近访问
+    function renderRecentAccess(systems) {
+        const list = document.getElementById('recentList');
+
+        if (systems.length === 0) {
+            list.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <h3>暂无最近访问记录</h3>
+                        <p>访问过的业务系统将显示在这里</p>
+                    </div>
+                `;
+            return;
+        }
+
+        list.innerHTML = systems.map(system => `
+                <div class="recent-item">
+                    <div class="recent-icon" style="background: linear-gradient(135deg, ${system.color}40, ${system.color}80); color: ${system.color};">
+                        ${system.icon}
+                    </div>
+                    <div class="recent-info">
+                        <div class="recent-name">${system.name}</div>
+                        <div class="recent-time">最后访问: ${formatDateTime(system.lastAccessed)}</div>
+                    </div>
+                    <div class="recent-action" onclick="accessSystem(${system.id})">
+                        再次访问
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    // 搜索功能
+    function performSearch() {
+        const searchInput = document.getElementById('searchInput');
+        const query = searchInput.value.trim().toLowerCase();
+
+        if (!query) {
+            filterServices();
+            return;
+        }
+
+        const filteredSystems = businessSystems.filter(system =>
+            system.name.toLowerCase().includes(query) ||
+            system.description.toLowerCase().includes(query) ||
+            getCategoryText(system.category).toLowerCase().includes(query)
+        );
+
+        renderServicesGrid(filteredSystems);
+        showNotification(`找到 ${filteredSystems.length} 个相关系统`, 'success');
+    }
+
+    // 筛选功能
+    function filterServices() {
+        const categoryFilter = document.getElementById('categoryFilter').value;
+        const statusFilter = document.getElementById('statusFilter').value;
+        const activeTag = document.querySelector('.filter-tag.active').getAttribute('data-tag');
+
+        let filteredSystems = businessSystems;
+
+        // 按分类筛选
+        if (categoryFilter !== 'all') {
+            filteredSystems = filteredSystems.filter(system => system.category === categoryFilter);
+        }
+
+        // 按状态筛选
+        if (statusFilter !== 'all') {
+            filteredSystems = filteredSystems.filter(system => system.status === statusFilter);
+        }
+
+        // 按标签筛选
+        if (activeTag === 'frequent') {
+            filteredSystems = filteredSystems.filter(system => system.frequent);
+        } else if (activeTag === 'new') {
+            // 模拟新上线系统（最近30天内上线的）
+            filteredSystems = filteredSystems.filter(system => system.status === 'coming');
+        } else if (activeTag === 'recent') {
+            // 最近访问过的系统
+            filteredSystems = filteredSystems.filter(system => system.lastAccessed);
+        }
+
+        renderServicesGrid(filteredSystems);
+    }
+
+    // 重置筛选
+    function resetFilters() {
+        document.getElementById('categoryFilter').value = 'all';
+        document.getElementById('statusFilter').value = 'all';
+        document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+        document.querySelector('[data-tag="all"]').classList.add('active');
+        document.getElementById('searchInput').value = '';
+
+        renderServicesGrid(businessSystems);
+        showNotification('筛选条件已重置', 'success');
+    }
+
+    // 访问系统
+    function accessSystem(systemId) {
+        const system = businessSystems.find(s => s.id === systemId);
+
+        if (!system) {
+            showNotification('系统不存在', 'error');
+            return;
+        }
+
+        if (system.status !== 'active') {
+            showNotification('该系统当前不可用', 'error');
+            return;
+        }
+
+        // 在实际应用中，这里会记录访问日志
+        console.log(`访问系统: ${system.name}`);
+
+        // 显示访问提示
+        showNotification(`正在跳转到 ${system.name}...`, 'success');
+
+        // 模拟跳转延迟
+        setTimeout(() => {
+            // 实际应用中应该直接跳转
+            // window.open(system.url, '_blank');
+
+            // 这里我们模拟跳转，显示一个提示
+            alert(`即将在新标签页中打开：${system.name}\n\nURL: ${system.url}\n\n在实际应用中，这里会直接跳转到目标系统。`);
+        }, 500);
+    }
+
+    // 追踪访问
+    function trackAccess(systemId) {
+        const system = businessSystems.find(s => s.id === systemId);
+        if (system) {
+            console.log(`跟踪访问: ${system.name}`);
+            // 在实际应用中，这里会向服务器发送访问记录
+        }
+    }
+
+    // 显示即将上线提示
+    function showComingSoon(systemId) {
+        const system = businessSystems.find(s => s.id === systemId);
+        if (system) {
+            showNotification(`${system.name} 即将上线，敬请期待！`, 'info');
+        }
+    }
+
+    // 显示维护中提示
+    function showMaintenance(systemId) {
+        const system = businessSystems.find(s => s.id === systemId);
+        if (system) {
+            showNotification(`${system.name} 正在维护中，请稍后再试`, 'info');
+        }
+    }
+
+    // 添加到快速访问
+    function addToQuickAccess(systemId) {
+        const system = businessSystems.find(s => s.id === systemId);
+        if (system && !system.frequent) {
+            system.frequent = true;
+            showNotification(`${system.name} 已添加到快速访问`, 'success');
+
+            // 重新渲染快速访问
+            const updatedQuickAccess = businessSystems
+                .filter(s => s.frequent)
+                .slice(0, 5);
+            renderQuickAccess(updatedQuickAccess);
+
+            // 更新对应的按钮状态
+            const buttons = document.querySelectorAll(`[onclick="addToQuickAccess(${systemId})"]`);
+            buttons.forEach(button => {
+                button.innerHTML = '<i class="fas fa-star"></i><span>已收藏</span>';
+                button.disabled = true;
+                button.style.opacity = '0.5';
+                button.style.cursor = 'default';
+            });
+        }
+    }
+
+    // 辅助函数
+    function getStatusClass(status) {
+        switch(status) {
+            case 'active': return 'status-active';
+            case 'coming': return 'status-coming';
+            case 'maintenance': return 'status-maintenance';
+            default: return '';
+        }
+    }
+
+    function getStatusText(status) {
+        switch(status) {
+            case 'active': return '已接入';
+            case 'coming': return '即将上线';
+            case 'maintenance': return '维护中';
+            default: return '';
+        }
+    }
+
+    function getCategoryText(category) {
+        switch(category) {
+            case 'production': return '生产管理';
+            case 'operation': return '运营管理';
+            case 'data': return '数据分析';
+            case 'admin': return '行政办公';
+            case 'security': return '安全管理';
+            case 'finance': return '财务管理';
+            default: return '其他';
+        }
+    }
+
+    function formatDateTime(dateTime) {
+        if (!dateTime) return '从未访问';
+
+        const date = new Date(dateTime);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffMins = Math.floor(diffMs / (1000 * 60));
+        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+        if (diffMins < 60) {
+            return `${diffMins}分钟前`;
+        } else if (diffHours < 24) {
+            return `${diffHours}小时前`;
+        } else if (diffDays < 7) {
+            return `${diffDays}天前`;
+        } else {
+            return date.toLocaleDateString('zh-CN');
+        }
+    }
+
+    // 显示通知
+    function showNotification(message, type) {
+        // 创建通知元素
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+                position: fixed;
+                top: 30px;
+                right: 30px;
+                padding: 15px 25px;
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                animation: slideIn 0.3s ease;
+                max-width: 400px;
+            `;
+
+        // 设置颜色
+        if (type === 'success') {
+            notification.style.background = 'rgba(82, 196, 26, 0.15)';
+            notification.style.border = '1px solid rgba(82, 196, 26, 0.3)';
+            notification.style.color = '#52c41a';
+        } else if (type === 'error') {
+            notification.style.background = 'rgba(255, 77, 79, 0.15)';
+            notification.style.border = '1px solid rgba(255, 77, 79, 0.3)';
+            notification.style.color = '#ff4d4f';
+        } else {
+            notification.style.background = 'rgba(24, 144, 255, 0.15)';
+            notification.style.border = '1px solid rgba(24, 144, 255, 0.3)';
+            notification.style.color = '#1890ff';
+        }
+
+        // 设置图标
+        let icon = 'fa-info-circle';
+        if (type === 'success') icon = 'fa-check-circle';
+        if (type === 'error') icon = 'fa-exclamation-circle';
+
+        notification.innerHTML = `
+                <i class="fas ${icon}" style="font-size: 1.2rem;"></i>
+                <span>${message}</span>
+            `;
+
+        // 添加到页面
+        document.body.appendChild(notification);
+
+        // 3秒后移除
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, 3000);
+
+        // 添加动画样式（如果尚未添加）
+        if (!document.getElementById('notificationStyles')) {
+            const style = document.createElement('style');
+            style.id = 'notificationStyles';
+            style.textContent = `
+                    @keyframes slideIn {
+                        from {
+                            opacity: 0;
+                            transform: translateX(100%);
+                        }
+                        to {
+                            opacity: 1;
+                            transform: translateX(0);
+                        }
+                    }
+                    @keyframes slideOut {
+                        from {
+                            opacity: 1;
+                            transform: translateX(0);
+                        }
+                        to {
+                            opacity: 0;
+                            transform: translateX(100%);
+                        }
+                    }
+                `;
+            document.head.appendChild(style);
+        }
+    }
+</script>
+</body>
+</html>

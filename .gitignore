@@ -1,0 +1,67 @@
+# ============================================================
+# .gitignore — Liuzhou OAuth2 Project
+# Generated: 2026-07-05
+# ============================================================
+
+# -------------------- IDE & Editor --------------------
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# -------------------- Maven --------------------
+target/
+*.jar
+*.war
+*.ear
+*.original
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# Maven wrapper (keep mvnw scripts, ignore jar)
+!.mvn/wrapper/maven-wrapper.properties
+
+# -------------------- Logs --------------------
+logs/
+*.log
+*.log.*
+
+# -------------------- OS generated --------------------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# -------------------- Compiled classes --------------------
+*.class
+
+# -------------------- Temporary / Cache --------------------
+*.tmp
+*.bak
+*.cache
+*.swp
+
+# -------------------- Sensitive / Local data --------------------
+# Postman collections — may contain tokens/keys
+oauth2-resource-server-database/postman/
+
+# Application config overrides with local secrets
+application-local.yml
+application-dev.yml
+*-local.yml
+*-dev.yml
+
+# Environment variable files
+.env
+*.env
+
+# -------------------- Gradle (if introduced later) --------------------
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar

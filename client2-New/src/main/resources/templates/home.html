@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>主页</title>
+    <style>
+        .info-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .token-display {
+            word-break: break-all;
+            background-color: #f0f0f0;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        .attribute-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .attribute-list li {
+            padding: 5px 0;
+        }
+    </style>
+</head>
+<body>
+<!--这是在认证服务器登录之后，重定向的页面-->
+<h1>主页</h1>
+<p>欢迎，您已通过身份验证！</p>
+
+<div class="info-section">
+    <h2>用户信息</h2>
+    <p><strong>用户名:</strong><span th:text="${userName}"></span></p>
+
+    <h3>用户属性:</h3>
+    <ul class="attribute-list">
+        <li th:each="entry : ${userAttributes}">
+            <strong th:text="${entry.key}"></strong>:
+            <span th:text="${entry.value}"></span>
+        </li>
+    </ul>
+</div>
+
+<div class="info-section">
+    <h2>访问令牌信息</h2>
+    <p><strong>Access Token:</strong></p>
+    <div class="token-display" th:text="${accessToken}"></div>
+
+    <p th:if="${expiresAt}"><strong>过期时间:</strong> <span th:text="${#temporals.format(expiresAt, 'yyyy-MM-dd HH:mm:ss')}"></span></p>
+
+    <p th:if="${scopes}"><strong>权限范围:</strong> <span th:text="${#strings.listJoin(scopes, ', ')}"></span></p>
+</div>
+
+<a th:href="@{/logout}">登出</a>
+<br/>
+<a th:href="@{/redirect-to-server}" class="btn btn-primary">访问资源服务器</a>
+</body>
+</html>

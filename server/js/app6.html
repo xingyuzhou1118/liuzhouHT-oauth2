@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据大屏 - 恒泰气体统一身份认证平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0F1A2F;
+            --secondary-dark: #1A2745;
+            --primary-blue: #1890FF;
+            --accent-teal: #13C2C2;
+            --accent-gold: #FAAD14;
+            --accent-purple: #722ED1;
+            --accent-red: #FF4D4F;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --transition-fast: 0.2s ease;
+            --transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                    radial-gradient(circle at 10% 20%, rgba(24, 144, 255, 0.1) 0%, transparent 20%),
+                    radial-gradient(circle at 90% 80%, rgba(19, 194, 194, 0.1) 0%, transparent 20%);
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 控制面板 */
+        .control-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            transition: var(--transition-smooth);
+        }
+
+        .control-panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .time-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .time-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-size: 0.95rem;
+        }
+
+        .time-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .time-btn.active {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            color: white;
+            border-color: transparent;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, var(--accent-gold), #ffc53d);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(250, 173, 20, 0.2);
+        }
+
+        .export-btn:hover {
+            background: linear-gradient(135deg, #ffa940, var(--accent-gold));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(250, 173, 20, 0.3);
+        }
+
+        /* 数据卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(24, 144, 255, 0.1), rgba(19, 194, 194, 0.1));
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: var(--transition-smooth);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(24, 144, 255, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .stat-trend {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .positive {
+            color: #52c41a;
+        }
+
+        .negative {
+            color: var(--accent-red);
+        }
+
+        .neutral {
+            color: var(--text-muted);
+        }
+
+        /* 图表网格 */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1300px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            transition: var(--transition-smooth);
+            height: 100%;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-title i {
+            color: var(--primary-blue);
+        }
+
+        .chart-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chart-action-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 8px 15px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .chart-action-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            border: 2px dashed var(--glass-border);
+        }
+
+        .chart-placeholder {
+            padding: 40px;
+            max-width: 500px;
+        }
+
+        .chart-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .chart-placeholder h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        .chart-placeholder p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* 底部摘要 */
+        .summary-section {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            transition: var(--transition-smooth);
+        }
+
+        .summary-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .summary-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .summary-title i {
+            color: var(--accent-teal);
+        }
+
+        .summary-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .summary-item-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .summary-item-content {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* 光效元素 */
+        .glow-effect {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(24, 144, 255, 0.15) 0%, transparent 70%);
+            filter: blur(60px);
+            z-index: -1;
+        }
+
+        .glow-1 {
+            top: 10%;
+            left: 10%;
+        }
+
+        .glow-2 {
+            bottom: 10%;
+            right: 10%;
+            background: radial-gradient(circle, rgba(19, 194, 194, 0.15) 0%, transparent 70%);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .control-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .time-selector {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+
+            .summary-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 背景光效 -->
+<div class="glow-effect glow-1"></div>
+<div class="glow-effect glow-2"></div>
+
+<div class="container">
+    <div class="header fade-in">
+        <h1>数据大屏</h1>
+        <p>以图表形式直观展示关键业务数据，支持数据筛选和导出，助力用户快速掌握业务动态</p>
+    </div>
+
+    <!-- 控制面板 -->
+    <div class="control-panel fade-in" style="animation-delay: 0.1s;">
+        <div class="control-row">
+            <div class="time-selector">
+                <button class="time-btn active" data-time="7">最近7天</button>
+                <button class="time-btn" data-time="30">最近30天</button>
+                <button class="time-btn" data-time="90">最近90天</button>
+                <button class="time-btn" data-time="custom">自定义时间</button>
+            </div>
+            <button class="export-btn" id="exportData">
+                <i class="fas fa-download"></i>
+                <span>导出数据</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 数据卡片 -->
+    <div class="stats-grid fade-in" style="animation-delay: 0.2s;">
+        <div class="stat-card">
+            <div class="stat-number">8,452</div>
+            <div class="stat-label">平台总访问量</div>
+            <div class="stat-trend positive">
+                <i class="fas fa-arrow-up"></i>
+                <span>↑ 12.5% 较上月</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-number">1,243</div>
+            <div class="stat-label">活跃用户数</div>
+            <div class="stat-trend positive">
+                <i class="fas fa-arrow-up"></i>
+                <span>↑ 8.2% 较上月</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-number">98.7%</div>
+            <div class="stat-label">系统可用率</div>
+            <div class="stat-trend neutral">
+                <i class="fas fa-minus"></i>
+                <span>→ 与上月持平</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-number">356</div>
+            <div class="stat-label">今日新增任务</div>
+            <div class="stat-trend negative">
+                <i class="fas fa-arrow-down"></i>
+                <span>↓ 5.3% 较昨日</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图表网格 -->
+    <div class="charts-grid fade-in" style="animation-delay: 0.3s;">
+        <!-- 用户访问趋势 -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <i class="fas fa-chart-line"></i>
+                    <span>用户访问趋势</span>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" data-chart="access">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-placeholder">
+                    <i class="fas fa-tools"></i>
+                    <h3>图表功能正在完善中</h3>
+                    <p>用户访问趋势图表正在开发，将展示日/周/月的用户访问量变化趋势，帮助分析用户活跃度。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 系统使用分布 -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>系统使用分布</span>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" data-chart="distribution">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-placeholder">
+                    <i class="fas fa-tools"></i>
+                    <h3>图表功能正在完善中</h3>
+                    <p>系统使用分布图表正在开发，将展示各业务系统的使用比例，帮助了解系统受欢迎程度。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 任务完成情况 -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>任务完成情况</span>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" data-chart="tasks">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-placeholder">
+                    <i class="fas fa-tools"></i>
+                    <h3>图表功能正在完善中</h3>
+                    <p>任务完成情况图表正在开发，将展示任务完成率、延期率等关键指标，帮助评估工作效率。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 审批处理效率 -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <i class="fas fa-chart-area"></i>
+                    <span>审批处理效率</span>
+                </div>
+                <div class="chart-actions">
+                    <button class="chart-action-btn" data-chart="approval">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-placeholder">
+                    <i class="fas fa-tools"></i>
+                    <h3>图表功能正在完善中</h3>
+                    <p>审批处理效率图表正在开发，将展示审批处理时长、平均响应时间等指标，帮助优化审批流程。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据摘要 -->
+    <div class="summary-section fade-in" style="animation-delay: 0.4s;">
+        <div class="summary-header">
+            <div class="summary-title">
+                <i class="fas fa-clipboard-list"></i>
+                <span>关键数据摘要</span>
+            </div>
+            <div style="font-size: 0.9rem; color: var(--text-muted);">
+                更新时间: <span id="updateTime">14:32:45</span>
+            </div>
+        </div>
+        <div class="summary-content">
+            <div class="summary-item">
+                <div class="summary-item-title">访问量峰值时段</div>
+                <div class="summary-item-content">
+                    数据显示，平台访问量在上午9:00-11:00和下午14:00-16:00达到峰值，建议在这两个时段加强服务器资源调配。
+                </div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-item-title">最受欢迎系统</div>
+                <div class="summary-item-content">
+                    产数字化管控平台和后台管理系统使用频率最高，分别占总访问量的35%和28%，建议优化这两个系统的性能和用户体验。
+                </div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-item-title">任务完成率分析</div>
+                <div class="summary-item-content">
+                    近30天任务平均完成率为87.5%，技术研发部完成率最高（92.3%），行政部门完成率有待提升（79.8%）。
+                </div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-item-title">审批效率趋势</div>
+                <div class="summary-item-content">
+                    平均审批处理时长从3.2天缩短至2.5天，财务审批效率提升最为明显，建议推广优秀部门的审批流程优化经验。
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 更新时间显示
+    function updateTimeDisplay() {
+        const now = new Date();
+        const hours = now.getHours().toString().padStart(2, '0');
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        const seconds = now.getSeconds().toString().padStart(2, '0');
+        document.getElementById('updateTime').textContent = `${hours}:${minutes}:${seconds}`;
+    }
+
+    // 时间选择器功能
+    document.querySelectorAll('.time-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            document.querySelectorAll('.time-btn').forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+
+            const timeRange = this.getAttribute('data-time');
+            // 实际项目中这里应该根据选择的时间范围重新加载数据
+            console.log(`选择时间范围: ${timeRange}`);
+
+            // 模拟数据更新
+            updateStatsData(timeRange);
+        });
+    });
+
+    // 导出数据功能
+    document.getElementById('exportData').addEventListener('click', function() {
+        // 添加点击动画
+        const icon = this.querySelector('i');
+        icon.style.transform = 'translateY(5px)';
+        icon.style.transition = 'transform 0.3s ease';
+
+        setTimeout(() => {
+            icon.style.transform = 'translateY(0)';
+        }, 300);
+
+        // 模拟导出数据
+        alert('正在生成数据报告，请稍候...\n报告将包含当前筛选条件下的所有数据，格式为Excel。');
+
+        // 模拟导出完成
+        setTimeout(() => {
+            alert('数据导出成功！\n报告已保存到默认下载文件夹。');
+        }, 1500);
+    });
+
+    // 图表操作按钮
+    document.querySelectorAll('.chart-action-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const chartType = this.getAttribute('data-chart');
+            alert(`正在${this.querySelector('i').classList.contains('fa-expand') ? '全屏显示' : '恢复'}${chartType}图表`);
+
+            // 切换图标
+            const icon = this.querySelector('i');
+            if (icon.classList.contains('fa-expand')) {
+                icon.classList.remove('fa-expand');
+                icon.classList.add('fa-compress');
+            } else {
+                icon.classList.remove('fa-compress');
+                icon.classList.add('fa-expand');
+            }
+        });
+    });
+
+    // 更新统计数据
+    function updateStatsData(timeRange) {
+        // 模拟根据时间范围更新统计数据
+        const statCards = document.querySelectorAll('.stat-card .stat-number');
+        const trends = document.querySelectorAll('.stat-trend');
+
+        // 随机更新数据
+        const baseValues = [8452, 1243, 98.7, 356];
+
+        statCards.forEach((card, index) => {
+            let newValue;
+            if (index === 2) { // 可用率
+                newValue = (97 + Math.random() * 2).toFixed(1);
+                card.textContent = `${newValue}%`;
+            } else if (index === 3) { // 今日新增任务
+                const variation = Math.random() * 100 - 50;
+                newValue = Math.max(200, Math.floor(baseValues[index] + variation));
+                card.textContent = newValue.toLocaleString();
+            } else {
+                const variation = timeRange === '7' ? Math.random() * 200 - 100 :
+                    timeRange === '30' ? Math.random() * 1000 - 500 :
+                        Math.random() * 3000 - 1500;
+                newValue = Math.max(0, Math.floor(baseValues[index] + variation));
+                card.textContent = newValue.toLocaleString();
+            }
+        });
+
+        // 随机更新趋势
+        trends.forEach(trend => {
+            const random = Math.random();
+            const icon = trend.querySelector('i');
+
+            if (random < 0.4) {
+                trend.className = 'stat-trend positive';
+                icon.className = 'fas fa-arrow-up';
+                const change = Math.floor(Math.random() * 15) + 1;
+                trend.innerHTML = `<i class="fas fa-arrow-up"></i> <span>↑ ${change}% 较上月</span>`;
+            } else if (random < 0.7) {
+                trend.className = 'stat-trend negative';
+                icon.className = 'fas fa-arrow-down';
+                const change = Math.floor(Math.random() * 10) + 1;
+                trend.innerHTML = `<i class="fas fa-arrow-down"></i> <span>↓ ${change}% 较上月</span>`;
+            } else {
+                trend.className = 'stat-trend neutral';
+                icon.className = 'fas fa-minus';
+                trend.innerHTML = '<i class="fas fa-minus"></i> <span>→ 与上月持平</span>';
+            }
+        });
+
+        // 更新摘要内容
+        updateSummaryContent();
+    }
+
+    // 更新摘要内容
+    function updateSummaryContent() {
+        const summaryContents = document.querySelectorAll('.summary-item-content');
+
+        if (summaryContents.length >= 4) {
+            summaryContents[0].textContent = `平台访问量在上午${Math.floor(Math.random() * 2) + 9}:00-${Math.floor(Math.random() * 2) + 11}:00和下午${Math.floor(Math.random() * 2) + 14}:00-${Math.floor(Math.random() * 2) + 16}:00达到峰值，建议在这两个时段加强服务器资源调配。`;
+
+            const system1 = Math.floor(Math.random() * 10) + 30;
+            const system2 = Math.floor(Math.random() * 10) + 20;
+            summaryContents[1].textContent = `产数字化管控平台和后台管理系统使用频率最高，分别占总访问量的${system1}%和${system2}%，建议优化这两个系统的性能和用户体验。`;
+
+            const rate1 = (80 + Math.random() * 15).toFixed(1);
+            const rate2 = (85 + Math.random() * 10).toFixed(1);
+            const rate3 = (75 + Math.random() * 10).toFixed(1);
+            summaryContents[2].textContent = `近30天任务平均完成率为${rate1}%，技术研发部完成率最高（${rate2}%），行政部门完成率有待提升（${rate3}%）。`;
+
+            const time1 = (2 + Math.random() * 2).toFixed(1);
+            const time2 = (2 + Math.random() * 1.5).toFixed(1);
+            summaryContents[3].textContent = `平均审批处理时长从${time1}天缩短至${time2}天，财务审批效率提升最为明显，建议推广优秀部门的审批流程优化经验。`;
+        }
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('数据大屏界面加载完成');
+
+        // 更新时间显示
+        updateTimeDisplay();
+
+        // 每10秒更新时间
+        setInterval(updateTimeDisplay, 10000);
+
+        // 初始化数据
+        updateStatsData('30');
+
+        // 添加动画效果
+        const fadeElements = document.querySelectorAll('.fade-in');
+        fadeElements.forEach((el, index) => {
+            el.style.animationDelay = `${0.1 + index * 0.1}s`;
+        });
+
+        // 每60秒自动刷新一次数据
+        setInterval(() => {
+            updateStatsData(document.querySelector('.time-btn.active').getAttribute('data-time'));
+        }, 60000);
+    });
+</script>
+</body>
+</html>

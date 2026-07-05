@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一表通 - 恒泰气体统一身份认证平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 复用主页面样式变量 */
+        :root {
+            --primary-dark: #0F1A2F;
+            --secondary-dark: #1A2745;
+            --primary-blue: #1890FF;
+            --accent-teal: #13C2C2;
+            --accent-gold: #FAAD14;
+            --accent-purple: #722ED1;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --transition-fast: 0.2s ease;
+            --transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image:
+                    radial-gradient(circle at 10% 20%, rgba(24, 144, 255, 0.1) 0%, transparent 20%),
+                    radial-gradient(circle at 90% 80%, rgba(19, 194, 194, 0.1) 0%, transparent 20%);
+        }
+
+        /* 顶部导航栏 - 与主页面一致 */
+        .header {
+            background: rgba(15, 26, 47, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: var(--transition-fast);
+        }
+
+        /* 导航菜单 */
+        .nav-menu {
+            background: rgba(26, 39, 69, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px 0;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        .nav-items {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-item {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 1rem;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: var(--transition-fast);
+            position: relative;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            border-bottom-color: var(--primary-blue);
+        }
+
+        /* 主容器 */
+        .main-container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+
+        /* 一表通主内容 */
+        .report-main {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        /* 左侧筛选面板 */
+        .filter-panel {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            height: fit-content;
+        }
+
+        .filter-section {
+            margin-bottom: 25px;
+        }
+
+        .filter-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            border-left: 3px solid transparent;
+        }
+
+        .filter-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-teal);
+        }
+
+        .filter-option.active {
+            background: linear-gradient(135deg, rgba(24, 144, 255, 0.2), rgba(19, 194, 194, 0.2));
+            border-left-color: var(--primary-blue);
+        }
+
+        /* 右侧报表内容 */
+        .report-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* 报表操作栏 */
+        .report-toolbar {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toolbar-left {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            overflow: hidden;
+            width: 300px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 15px;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+        }
+
+        .search-box button {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 15px;
+        }
+
+        .toolbar-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toolbar-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .toolbar-btn.primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            border: none;
+        }
+
+        /* 报表列表 */
+        .report-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .report-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary-blue);
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .report-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .report-type {
+            padding: 5px 15px;
+            background: rgba(19, 194, 194, 0.2);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--accent-teal);
+            border: 1px solid rgba(19, 194, 194, 0.3);
+        }
+
+        .report-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .report-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .report-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .action-btn.view {
+            background: rgba(24, 144, 255, 0.2);
+            color: var(--primary-blue);
+            border: 1px solid rgba(24, 144, 255, 0.3);
+        }
+
+        .action-btn.export {
+            background: rgba(250, 173, 20, 0.2);
+            color: var(--accent-gold);
+            border: 1px solid rgba(250, 173, 20, 0.3);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .report-main {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-panel {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+
+            .filter-section {
+                flex: 1;
+                min-width: 200px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .report-toolbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .toolbar-left,
+            .toolbar-right {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .report-list {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-items {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-blue);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部导航栏 -->
+<header class="header">
+    <div class="header-content">
+        <div class="logo">
+            <i class="fas fa-chart-line"></i>
+            一表通
+        </div>
+
+        <div class="user-info">
+            <div class="user-avatar">陆</div>
+            <div>
+                <div>陆育杰</div>
+                <div style="font-size: 0.85rem; opacity: 0.8;">高级工程师</div>
+            </div>
+            <button class="logout-btn" onclick="location.href='zhu.html'">
+                <i class="fas fa-arrow-left"></i> 返回首页
+            </button>
+        </div>
+    </div>
+
+    <nav class="nav-menu">
+        <div class="nav-content">
+            <div class="nav-items">
+                <a href="zhu.html" class="nav-item">首页</a>
+                <a href="#" class="nav-item">服务中心</a>
+                <a href="#" class="nav-item">个人中心</a>
+                <a href="#" class="nav-item">三张清单</a>
+                <a href="#" class="nav-item">效能监督</a>
+                <a href="#" class="nav-item">数据大屏</a>
+                <a href="#" class="nav-item active">一表通</a>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- 主内容区 -->
+<main class="main-container">
+    <!-- 报表操作工具栏 -->
+    <div class="report-toolbar fade-in">
+        <div class="toolbar-left">
+            <div class="search-box">
+                <input type="text" placeholder="搜索报表名称或关键词..." id="reportSearch">
+                <button onclick="searchReports()"><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+
+        <div class="toolbar-right">
+            <button class="toolbar-btn" onclick="refreshReports()">
+                <i class="fas fa-sync-alt"></i> 刷新
+            </button>
+            <button class="toolbar-btn" onclick="showNewReportModal()">
+                <i class="fas fa-plus"></i> 新建报表
+            </button>
+            <button class="toolbar-btn primary" onclick="exportAllReports()">
+                <i class="fas fa-download"></i> 批量导出
+            </button>
+        </div>
+    </div>
+
+    <div class="report-main">
+        <!-- 左侧筛选面板 -->
+        <aside class="filter-panel fade-in">
+            <div class="filter-section">
+                <h3 class="filter-title"><i class="fas fa-filter"></i> 报表类型</h3>
+                <div class="filter-option active" onclick="filterReports('all')">
+                    <i class="fas fa-list"></i> 全部报表
+                </div>
+                <div class="filter-option" onclick="filterReports('finance')">
+                    <i class="fas fa-coins"></i> 财务报表
+                </div>
+                <div class="filter-option" onclick="filterReports('production')">
+                    <i class="fas fa-industry"></i> 生产报表
+                </div>
+                <div class="filter-option" onclick="filterReports('hr')">
+                    <i class="fas fa-users"></i> 人力报表
+                </div>
+                <div class="filter-option" onclick="filterReports('sales')">
+                    <i class="fas fa-chart-line"></i> 销售报表
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title"><i class="far fa-calendar-alt"></i> 时间范围</h3>
+                <div class="filter-option" onclick="setTimeRange('today')">
+                    <i class="far fa-sun"></i> 今日
+                </div>
+                <div class="filter-option" onclick="setTimeRange('week')">
+                    <i class="fas fa-calendar-week"></i> 本周
+                </div>
+                <div class="filter-option active" onclick="setTimeRange('month')">
+                    <i class="far fa-calendar"></i> 本月
+                </div>
+                <div class="filter-option" onclick="setTimeRange('year')">
+                    <i class="fas fa-calendar-alt"></i> 本年
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title"><i class="fas fa-sort"></i> 排序方式</h3>
+                <div class="filter-option" onclick="sortReports('name')">
+                    <i class="fas fa-sort-alpha-down"></i> 按名称
+                </div>
+                <div class="filter-option active" onclick="sortReports('date')">
+                    <i class="fas fa-sort-numeric-down"></i> 按时间
+                </div>
+                <div class="filter-option" onclick="sortReports('size')">
+                    <i class="fas fa-sort-amount-down"></i> 按大小
+                </div>
+            </div>
+        </aside>
+
+        <!-- 右侧报表列表 -->
+        <section class="report-content">
+            <div class="report-list" id="reportList">
+                <!-- 报表卡片将通过JS动态生成 -->
+            </div>
+
+            <!-- 空状态占位 -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-icon"><i class="far fa-file-excel"></i></div>
+                <h3>暂无报表数据</h3>
+                <p style="margin-top: 10px;">点击"新建报表"按钮创建您的第一份报表</p>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+    // 模拟报表数据
+    const reportsData = [
+        {
+            id: 1,
+            name: "月度财务报表",
+            type: "finance",
+            icon: "fas fa-coins",
+            description: "包含收入、支出、利润等财务指标",
+            lastModified: "2024-01-15",
+            size: "1.2 MB",
+            downloads: 45
+        },
+        {
+            id: 2,
+            name: "生产日报表",
+            type: "production",
+            icon: "fas fa-industry",
+            description: "每日生产数据统计与分析",
+            lastModified: "2024-01-14",
+            size: "850 KB",
+            downloads: 78
+        },
+        {
+            id: 3,
+            name: "员工绩效报表",
+            type: "hr",
+            icon: "fas fa-users",
+            description: "各部门员工绩效评估结果",
+            lastModified: "2024-01-10",
+            size: "2.1 MB",
+            downloads: 32
+        },
+        {
+            id: 4,
+            name: "销售趋势分析",
+            type: "sales",
+            icon: "fas fa-chart-line",
+            description: "月度销售数据趋势图表",
+            lastModified: "2024-01-12",
+            size: "1.5 MB",
+            downloads: 56
+        },
+        {
+            id: 5,
+            name: "库存盘点报表",
+            type: "production",
+            icon: "fas fa-boxes",
+            description: "仓库库存实时盘点数据",
+            lastModified: "2024-01-13",
+            size: "950 KB",
+            downloads: 41
+        },
+        {
+            id: 6,
+            name: "项目进度报表",
+            type: "production",
+            icon: "fas fa-tasks",
+            description: "各项目进度与完成情况",
+            lastModified: "2024-01-09",
+            size: "1.8 MB",
+            downloads: 29
+        }
+    ];
+
+    // 初始化报表列表
+    document.addEventListener('DOMContentLoaded', function() {
+        renderReports(reportsData);
+
+        // 搜索框回车事件
+        document.getElementById('reportSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchReports();
+            }
+        });
+
+        // 初始化筛选选项
+        document.querySelectorAll('.filter-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.filter-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+    });
+
+    // 渲染报表列表
+    function renderReports(reports) {
+        const reportList = document.getElementById('reportList');
+        const emptyState = document.getElementById('emptyState');
+
+        if (reports.length === 0) {
+            reportList.innerHTML = '';
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+
+        reportList.innerHTML = reports.map(report => `
+                <div class="report-card fade-in">
+                    <div class="report-header">
+                        <div class="report-icon">
+                            <i class="${report.icon}"></i>
+                        </div>
+                        <div class="report-type">
+                            ${getTypeLabel(report.type)}
+                        </div>
+                    </div>
+
+                    <h3 class="report-title">${report.name}</h3>
+                    <p class="report-desc">${report.description}</p>
+
+                    <div class="report-info">
+                        <div>
+                            <div><i class="far fa-clock"></i> 更新: ${report.lastModified}</div>
+                            <div><i class="fas fa-download"></i> 下载: ${report.downloads}次</div>
+                        </div>
+                        <div>
+                            <div><i class="fas fa-file"></i> 大小: ${report.size}</div>
+                        </div>
+                    </div>
+
+                    <div class="report-actions">
+                        <button class="action-btn view" onclick="viewReport(${report.id})">
+                            <i class="fas fa-eye"></i> 查看
+                        </button>
+                        <button class="action-btn export" onclick="exportReport(${report.id})">
+                            <i class="fas fa-download"></i> 导出
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    // 获取类型标签
+    function getTypeLabel(type) {
+        const labels = {
+            'finance': '财务报表',
+            'production': '生产报表',
+            'hr': '人力报表',
+            'sales': '销售报表',
+            'all': '全部'
+        };
+        return labels[type] || '其他报表';
+    }
+
+    // 搜索报表
+    function searchReports() {
+        const keyword = document.getElementById('reportSearch').value.toLowerCase();
+
+        if (!keyword.trim()) {
+            renderReports(reportsData);
+            return;
+        }
+
+        const filteredReports = reportsData.filter(report =>
+            report.name.toLowerCase().includes(keyword) ||
+            report.description.toLowerCase().includes(keyword)
+        );
+
+        renderReports(filteredReports);
+    }
+
+    // 筛选报表
+    function filterReports(type) {
+        if (type === 'all') {
+            renderReports(reportsData);
+            return;
+        }
+
+        const filteredReports = reportsData.filter(report => report.type === type);
+        renderReports(filteredReports);
+    }
+
+    // 设置时间范围
+    function setTimeRange(range) {
+        alert(`已筛选时间范围: ${range}`);
+        // 实际项目中这里会调用API筛选数据
+    }
+
+    // 排序报表
+    function sortReports(sortBy) {
+        let sortedReports = [...reportsData];
+
+        if (sortBy === 'name') {
+            sortedReports.sort((a, b) => a.name.localeCompare(b.name));
+        } else if (sortBy === 'date') {
+            sortedReports.sort((a, b) => new Date(b.lastModified) - new Date(a.lastModified));
+        } else if (sortBy === 'size') {
+            sortedReports.sort((a, b) => parseFloat(b.size) - parseFloat(a.size));
+        }
+
+        renderReports(sortedReports);
+    }
+
+    // 查看报表
+    function viewReport(id) {
+        const report = reportsData.find(r => r.id === id);
+        alert(`正在打开: ${report.name}\n\n即将在新窗口展示报表详情`);
+        // 实际项目中这里会跳转到报表详情页面
+    }
+
+    // 导出单个报表
+    function exportReport(id) {
+        const report = reportsData.find(r => r.id === id);
+
+        // 模拟导出过程
+        const exportBtn = event.target.closest('.action-btn.export');
+        const originalText = exportBtn.innerHTML;
+
+        exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 导出中...';
+        exportBtn.disabled = true;
+
+        setTimeout(() => {
+            exportBtn.innerHTML = originalText;
+            exportBtn.disabled = false;
+
+            // 模拟下载
+            alert(`报表 "${report.name}" 导出成功！\n\n文件已开始下载`);
+        }, 1500);
+    }
+
+    // 批量导出
+    function exportAllReports() {
+        alert('批量导出功能正在准备中...\n\n请选择要导出的报表，或联系管理员进行批量操作');
+    }
+
+    // 刷新报表
+    function refreshReports() {
+        const refreshBtn = document.querySelector('.toolbar-btn:nth-child(1)');
+        const originalText = refreshBtn.innerHTML;
+
+        refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 刷新中...';
+        refreshBtn.disabled = true;
+
+        setTimeout(() => {
+            refreshBtn.innerHTML = originalText;
+            refreshBtn.disabled = false;
+
+            // 这里应该重新获取数据
+            alert('报表数据已刷新');
+        }, 1000);
+    }
+
+    // 显示新建报表弹窗
+    function showNewReportModal() {
+        alert('新建报表功能\n\n请选择报表模板:\n1. 财务报表模板\n2. 生产报表模板\n3. 自定义模板\n\n更多功能开发中...');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>业务系统访问问题 | 恒泰气体统一认证平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0F1A2F;
+            --secondary-dark: #1A2745;
+            --primary-blue: #1890FF;
+            --accent-teal: #13C2C2;
+            --accent-gold: #FAAD14;
+            --accent-orange: #FFA940;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image:
+                    radial-gradient(circle at 10% 20%, rgba(24, 144, 255, 0.1) 0%, transparent 20%),
+                    radial-gradient(circle at 90% 80%, rgba(19, 194, 194, 0.1) 0%, transparent 20%);
+        }
+
+        .troubleshoot-container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .troubleshoot-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .troubleshoot-header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--accent-orange);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--accent-orange), #ffd666);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            box-shadow: 0 8px 25px rgba(255, 169, 64, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .troubleshoot-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), #ffd8bf);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .troubleshoot-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .problem-grid {
+            display: grid;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .problem-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .problem-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-blue), var(--accent-teal));
+        }
+
+        .problem-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .problem-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(24, 144, 255, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+        }
+
+        .problem-title h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .problem-content {
+            margin-left: 65px;
+        }
+
+        .problem-content p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .check-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .step {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 3px solid var(--accent-teal);
+            display: flex;
+            gap: 12px;
+        }
+
+        .step-number {
+            background: var(--accent-teal);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+            color: var(--text-primary);
+        }
+
+        .step-content p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        .browser-demo {
+            background: rgba(26, 39, 69, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .browser-icon {
+            font-size: 2rem;
+            color: var(--primary-blue);
+        }
+
+        .browser-demo-content {
+            flex: 1;
+        }
+
+        .browser-demo-content p {
+            margin-bottom: 5px;
+        }
+
+        .url-display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            padding: 10px 15px;
+            font-family: monospace;
+            color: var(--accent-teal);
+            font-size: 0.9rem;
+            word-break: break-all;
+        }
+
+        .popup-blocked {
+            background: rgba(255, 77, 79, 0.1);
+            border: 1px solid rgba(255, 77, 79, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .popup-icon {
+            color: #ff4d4f;
+            font-size: 1.5rem;
+        }
+
+        .popup-blocked p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0;
+        }
+
+        .troubleshoot-footer {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 180px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(24, 144, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .quick-tips {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(19, 194, 194, 0.1);
+            border: 1px solid rgba(19, 194, 194, 0.2);
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .quick-tips h4 {
+            color: var(--accent-teal);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quick-tips ul {
+            color: var(--text-secondary);
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+
+        .quick-tips li {
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .troubleshoot-card {
+                padding: 25px;
+            }
+
+            .problem-title {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .problem-content {
+                margin-left: 0;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .status-indicator {
+                position: relative;
+                margin: 0 auto 20px;
+                width: fit-content;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="troubleshoot-container">
+    <div class="troubleshoot-card">
+        <div class="troubleshoot-header">
+            <div class="status-indicator">
+                <i class="fas fa-exclamation-circle"></i>
+                业务系统访问问题
+            </div>
+
+            <div class="header-icon">
+                <i class="fas fa-external-link-alt"></i>
+            </div>
+
+            <h1>业务系统无法正常打开？</h1>
+            <p>
+                当您点击业务系统图标后，页面没有正常打开或跳转。请按照以下步骤排查问题。
+            </p>
+        </div>
+
+        <div class="problem-grid">
+            <!-- 问题1：系统地址可访问性 -->
+            <div class="problem-card">
+                <div class="problem-title">
+                    <div class="problem-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3>1. 确认业务系统地址可访问</h3>
+                </div>
+
+                <div class="problem-content">
+                    <p>系统无法打开可能是因为目标业务系统的服务器暂时不可用或网络连接问题。</p>
+
+                    <div class="check-steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>检查网络连接</h4>
+                                <p>确认您的计算机已连接到企业内网或互联网，网络状态正常。</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>验证系统地址</h4>
+                                <p>尝试直接访问业务系统地址，检查是否能够打开。</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>联系系统管理员</h4>
+                                <p>如果系统地址无法访问，请联系相关业务系统的管理员确认服务状态。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="browser-demo">
+                        <div class="browser-icon">
+                            <i class="fas fa-desktop"></i>
+                        </div>
+                        <div class="browser-demo-content">
+                            <p><strong>测试方法：</strong> 在新标签页中直接输入系统地址</p>
+                            <div class="url-display">
+                                http://84n54942l8.yicp.fun/#/login?redirect=/dashboard/home
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 问题2：浏览器弹窗拦截 -->
+            <div class="problem-card">
+                <div class="problem-title">
+                    <div class="problem-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>2. 检查是否被浏览器弹窗拦截</h3>
+                </div>
+
+                <div class="problem-content">
+                    <p>现代浏览器默认会阻止未经用户操作的弹窗打开，这可能会影响业务系统的正常跳转。</p>
+
+                    <div class="check-steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>检查浏览器地址栏</h4>
+                                <p>查看浏览器地址栏右侧是否有弹窗拦截图标（通常是红色或灰色的图标）。</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>允许网站弹窗</h4>
+                                <p>点击拦截图标，选择"始终允许此站点弹出窗口"或类似选项。</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>浏览器设置调整</h4>
+                                <p>在浏览器设置中，将恒泰认证平台地址添加到允许弹出窗口的列表中。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="popup-blocked">
+                        <div class="popup-icon">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                        <div class="popup-blocked-content">
+                            <p><strong>弹窗被拦截时通常会显示：</strong></p>
+                            <p>"浏览器阻止了弹窗" 或 "Pop-up blocked"</p>
+                        </div>
+                    </div>
+
+                    <div class="browser-demo">
+                        <div class="browser-icon">
+                            <i class="fab fa-chrome"></i>
+                        </div>
+                        <div class="browser-demo-content">
+                            <p><strong>Chrome浏览器设置路径：</strong></p>
+                            <p>设置 → 隐私和安全 → 网站设置 → 弹出式窗口和重定向</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-tips">
+            <h4><i class="fas fa-lightbulb"></i> 快速解决技巧</h4>
+            <ul>
+                <li>尝试使用 <strong>右键点击 → 在新标签页中打开</strong> 的方式访问业务系统</li>
+                <li>按住 Ctrl 键（Windows）或 Cmd 键（Mac）点击链接强制新标签页打开</li>
+                <li>清除浏览器缓存后重新登录尝试</li>
+                <li>切换不同的浏览器（Chrome/Firefox/Edge）测试访问</li>
+                <li>确保您的用户账户拥有访问该业务系统的权限</li>
+            </ul>
+        </div>
+
+        <div class="troubleshoot-footer">
+            <p style="color: var(--text-secondary);">
+                如果以上方法均无法解决问题，请联系 IT 技术支持或系统管理员获取帮助。
+            </p>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="retryAccess()">
+                    <i class="fas fa-redo"></i>
+                    重新尝试访问
+                </button>
+                <button class="btn btn-secondary" onclick="goToHelpdesk()">
+                    <i class="fas fa-headset"></i>
+                    联系技术支持
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function retryAccess() {
+        alert('正在重新尝试访问业务系统...');
+        // 实际项目中跳转回业务系统访问页面
+        // window.location.href = '/business-access';
+    }
+
+    function goToHelpdesk() {
+        alert('即将跳转到技术支持页面...');
+        // 实际项目中跳转到帮助台页面
+        // window.location.href = '/helpdesk';
+    }
+
+    // 模拟动态加载效果
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.problem-card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100 + index * 200);
+        });
+
+        // 步骤动画
+        const steps = document.querySelectorAll('.step');
+        setTimeout(() => {
+            steps.forEach((step, index) => {
+                step.style.opacity = '0';
+                step.style.transform = 'translateX(-10px)';
+
+                setTimeout(() => {
+                    step.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                    step.style.opacity = '1';
+                    step.style.transform = 'translateX(0)';
+                }, 300 + index * 100);
+            });
+        }, 500);
+    });
+</script>
+</body>
+</html>

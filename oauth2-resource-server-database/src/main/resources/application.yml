@@ -1,0 +1,74 @@
+server:
+  port: 8088
+# 新增前端相关配置
+frontend:
+  base-url: http://localhost:8080
+  auth-server-url: http://localhost:8080
+  logout-url: /local-logout
+  client-base-url: http://localhost:8088
+  client-logout-url: http://localhost:8080/logout
+  login-url: http://localhost:8080/login
+sa-token:
+  cookie:
+    domain: localhost
+    path: /
+    http-only: true
+    secure: false
+    same-site: none
+  token-name: satoken
+  timeout: 2592000
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: true
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET_KEY:saxsaxsaxsax}
+  oauth2-server:
+    enable-authorization-code: true
+    enable-implicit: true
+    enable-password: true
+    enable-client-credentials: true
+  sign-in-url: /login
+  unauthorized-url: /unauthorized
+  ignore-urls:
+    - /ui/**
+    - /static/**
+    - /favicon.ico
+spring:
+#  datasource:
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#    url: jdbc:mysql://localhost:3306/lyj1?useSSL=false&serverTimezone=UTC&characterEncoding=utf8
+#    username: root4
+#    password: 123456
+#  本地测试
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/lyj1?useSSL=false&serverTimezone=UTC&characterEncoding=utf8
+    username: root
+    password: ${DB_PASSWORD:a52041ZXY}
+  redis:
+    database: 1
+    host: 127.0.0.1
+    port: 6379
+    timeout: 1000ms
+    lettuce:
+      pool:
+        max-active: 200
+        max-wait: -1ms
+        max-idle: 10
+        min-idle: 0
+  web:
+    resources:
+      static-locations:
+        - classpath:/static/
+        - classpath:/public/
+        - classpath:/resources/
+        - classpath:/META-INF/resources/
+logging:
+  file:
+    name: logs/spring.log
+  level:
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+    org.springframework.security.oauth2: INFO
+    org.springframework.security.web.FilterChainProxy: INFO

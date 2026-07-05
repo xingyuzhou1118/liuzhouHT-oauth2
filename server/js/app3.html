@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 恒泰气体统一身份认证平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0F1A2F;
+            --secondary-dark: #1A2745;
+            --primary-blue: #1890FF;
+            --accent-teal: #13C2C2;
+            --accent-gold: #FAAD14;
+            --accent-purple: #722ED1;
+            --accent-red: #FF4D4F;
+            --accent-green: #52c41a;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --transition-fast: 0.2s ease;
+            --transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                    radial-gradient(circle at 10% 20%, rgba(24, 144, 255, 0.1) 0%, transparent 20%),
+                    radial-gradient(circle at 90% 80%, rgba(19, 194, 194, 0.1) 0%, transparent 20%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 左侧导航栏 */
+        .side-nav {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            height: fit-content;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: var(--transition-fast);
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(24, 144, 255, 0.1);
+            color: var(--primary-blue);
+            border-left-color: var(--primary-blue);
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            width: 24px;
+        }
+
+        /* 右侧内容区域 */
+        .content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            transition: var(--transition-smooth);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: var(--primary-blue);
+        }
+
+        /* 个人信息区域 */
+        .profile-section {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .profile-section {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+
+        .avatar-container {
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(24, 144, 255, 0.3);
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-upload {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: var(--primary-blue);
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(24, 144, 255, 0.4);
+            transition: var(--transition-fast);
+        }
+
+        .avatar-upload:hover {
+            transform: scale(1.1);
+            background: var(--accent-teal);
+        }
+
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .info-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-label i {
+            color: var(--primary-blue);
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-value.editable {
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .info-value.editable:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-blue);
+        }
+
+        /* 安全设置区域 */
+        .security-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .security-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition-fast);
+        }
+
+        .security-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--glass-border);
+        }
+
+        .security-info {
+            flex: 1;
+        }
+
+        .security-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .security-info p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .security-action {
+            margin-left: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(24, 144, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* 开关按钮 */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-green);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        /* 权限区域 */
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .permission-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: var(--transition-fast);
+        }
+
+        .permission-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-5px);
+            border-color: var(--primary-blue);
+        }
+
+        .permission-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+        }
+
+        .permission-name {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .permission-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition-fast);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* 动画效果 */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 背景光效 */
+        .glow-effect {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(24, 144, 255, 0.15) 0%, transparent 70%);
+            filter: blur(60px);
+            z-index: -1;
+        }
+
+        .glow-1 {
+            top: 10%;
+            left: 10%;
+        }
+
+        .glow-2 {
+            bottom: 10%;
+            right: 10%;
+            background: radial-gradient(circle, rgba(19, 194, 194, 0.15) 0%, transparent 70%);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .security-grid,
+            .permissions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 状态指示器 */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: rgba(82, 196, 26, 0.15);
+            color: var(--accent-green);
+        }
+
+        .status-inactive {
+            background: rgba(255, 77, 79, 0.15);
+            color: var(--accent-red);
+        }
+
+        /* 选项卡样式 */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition-fast);
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary-blue);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-blue);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<!-- 背景光效 -->
+<div class="glow-effect glow-1"></div>
+<div class="glow-effect glow-2"></div>
+
+<div class="container">
+    <div class="header fade-in">
+        <h1>个人中心</h1>
+        <p>管理您的个人信息、安全设置和权限，确保账户安全与信息准确</p>
+    </div>
+
+    <div class="dashboard fade-in">
+        <!-- 左侧导航栏 -->
+        <div class="side-nav">
+            <a href="#" class="nav-item active" data-tab="profile">
+                <i class="fas fa-user-circle"></i>
+                <span>个人信息</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="security">
+                <i class="fas fa-shield-alt"></i>
+                <span>安全设置</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="permissions">
+                <i class="fas fa-key"></i>
+                <span>权限查看</span>
+            </a>
+            <a href="#" class="nav-item" data-tab="sessions">
+                <i class="fas fa-clock"></i>
+                <span>登录设备</span>
+            </a>
+        </div>
+
+        <!-- 右侧内容区域 -->
+        <div class="content-area">
+            <!-- 个人信息标签页 -->
+            <div class="card tab-content active" id="profile-tab">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-user-circle"></i>
+                        <span>个人信息管理</span>
+                    </div>
+                    <button class="btn btn-secondary" id="editProfileBtn">
+                        <i class="fas fa-edit"></i>
+                        <span>编辑信息</span>
+                    </button>
+                </div>
+
+                <div class="profile-section">
+                    <div class="avatar-container">
+                        <div class="profile-avatar" id="userAvatar">
+                            陆
+                        </div>
+                        <div class="avatar-upload" id="avatarUploadBtn">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    </div>
+
+                    <div class="profile-info">
+                        <div class="info-group">
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="fas fa-user"></i>
+                                    <span>姓名</span>
+                                </div>
+                                <div class="info-value editable" data-field="name" id="userName">
+                                    陆育杰
+                                </div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="fas fa-id-card"></i>
+                                    <span>员工编号</span>
+                                </div>
+                                <div class="info-value" id="userEmployeeId">
+                                    HT-2023-001
+                                </div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="fas fa-building"></i>
+                                    <span>部门</span>
+                                </div>
+                                <div class="info-value editable" data-field="department" id="userDepartment">
+                                    技术研发部
+                                </div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="fas fa-briefcase"></i>
+                                    <span>职位</span>
+                                </div>
+                                <div class="info-value editable" data-field="position" id="userPosition">
+                                    高级工程师
+                                </div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>邮箱</span>
+                                </div>
+                                <div class="info-value editable" data-field="email" id="userEmail">
+                                    lyj@hengtai-gas.com
+                                </div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="fas fa-phone"></i>
+                                    <span>手机号</span>
+                                </div>
+                                <div class="info-value editable" data-field="phone" id="userPhone">
+                                    138-0013-8000
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <div class="info-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>办公地址</span>
+                            </div>
+                            <div class="info-value editable" data-field="address" id="userAddress">
+                                恒泰气体研发中心大楼A座5层503室
+                            </div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>入职日期</span>
+                                </div>
+                                <div class="info-value" id="userJoinDate">
+                                    2020-06-15
+                                </div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="info-label">
+                                    <i class="fas fa-user-tag"></i>
+                                    <span>账户状态</span>
+                                </div>
+                                <div class="info-value">
+                                        <span class="status-badge status-active">
+                                            <i class="fas fa-circle"></i>
+                                            <span>正常使用</span>
+                                        </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 安全设置标签页 -->
+            <div class="card tab-content" id="security-tab">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>账户安全设置</span>
+                    </div>
+                </div>
+
+                <div class="security-grid">
+                    <div class="security-item">
+                        <div class="security-info">
+                            <h3>登录密码</h3>
+                            <p>定期更改密码以提高账户安全性，建议每90天更换一次</p>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">
+                                上次修改: 2023-09-10
+                            </div>
+                        </div>
+                        <div class="security-action">
+                            <button class="btn btn-primary" id="changePasswordBtn">
+                                <i class="fas fa-key"></i>
+                                <span>修改密码</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="security-item">
+                        <div class="security-info">
+                            <h3>双重验证</h3>
+                            <p>启用后，登录时需要输入手机验证码，提高账户安全性</p>
+                        </div>
+                        <div class="security-action">
+                            <label class="switch">
+                                <input type="checkbox" id="twoFactorToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="security-item">
+                        <div class="security-info">
+                            <h3>登录设备管理</h3>
+                            <p>查看和管理已登录的设备，移除不信任的设备</p>
+                        </div>
+                        <div class="security-action">
+                            <button class="btn btn-secondary" id="manageDevicesBtn">
+                                <i class="fas fa-desktop"></i>
+                                <span>管理</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="security-item">
+                        <div class="security-info">
+                            <h3>会话管理</h3>
+                            <p>查看和管理当前的登录会话，可强制退出其他会话</p>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">
+                                当前会话: 1个活跃
+                            </div>
+                        </div>
+                        <div class="security-action">
+                            <button class="btn btn-secondary" id="viewSessionsBtn">
+                                <i class="fas fa-clock"></i>
+                                <span>查看</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="security-item">
+                        <div class="security-info">
+                            <h3>登录通知</h3>
+                            <p>当账户在新设备或地点登录时发送通知</p>
+                        </div>
+                        <div class="security-action">
+                            <label class="switch">
+                                <input type="checkbox" id="loginNotificationToggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="security-item">
+                        <div class="security-info">
+                            <h3>账户活动日志</h3>
+                            <p>查看账户的所有操作记录和登录历史</p>
+                        </div>
+                        <div class="security-action">
+                            <button class="btn btn-secondary" id="viewActivityLogBtn">
+                                <i class="fas fa-history"></i>
+                                <span>查看日志</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 权限查看标签页 -->
+            <div class="card tab-content" id="permissions-tab">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-key"></i>
+                        <span>权限查看与管理</span>
+                    </div>
+                    <div class="tabs">
+                        <button class="tab-btn active" data-permission-tab="system">系统权限</button>
+                        <button class="tab-btn" data-permission-tab="data">数据权限</button>
+                        <button class="tab-btn" data-permission-tab="operation">操作权限</button>
+                    </div>
+                </div>
+
+                <div class="tab-content active" id="system-permissions">
+                    <div class="permissions-grid">
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <div class="permission-name">系统管理员</div>
+                            <div class="permission-desc">拥有系统配置和管理权限，可进行全局设置</div>
+                        </div>
+
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-users-cog"></i>
+                            </div>
+                            <div class="permission-name">用户管理</div>
+                            <div class="permission-desc">可添加、删除用户，分配用户角色和权限</div>
+                        </div>
+
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="permission-name">效能监督</div>
+                            <div class="permission-desc">可查看系统运行状态和性能监控数据</div>
+                        </div>
+
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <div class="permission-name">数据分析</div>
+                            <div class="permission-desc">可访问数据分析平台和报表生成功能</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="data-permissions">
+                    <div class="permissions-grid">
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <div class="permission-name">数据查看</div>
+                            <div class="permission-desc">可查看系统中的各类业务数据</div>
+                        </div>
+
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div class="permission-name">数据编辑</div>
+                            <div class="permission-desc">可修改和更新业务数据</div>
+                        </div>
+
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-file-export"></i>
+                            </div>
+                            <div class="permission-name">数据导出</div>
+                            <div class="permission-desc">可将数据导出为Excel、PDF等格式</div>
+                        </div>
+
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="permission-name">数据分析</div>
+                            <div class="permission-desc">可使用高级数据分析工具</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="operation-permissions">
+                    <div class="permissions-grid">
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="permission-name">审批权限</div>
+                            <div class="permission-desc">可审批各类申请和流程</div>
+                        </div>
+
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-file-upload"></i>
+                            </div>
+                            <div class="permission-name">文件上传</div>
+                            <div class="permission-desc">可上传各类文档和附件</div>
+                        </div>
+
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <div class="permission-name">系统维护</div>
+                            <div class="permission-desc">可进行系统维护和基础配置</div>
+                        </div>
+
+                        <div class="permission-card">
+                            <div class="permission-icon">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <div class="permission-name">通知管理</div>
+                            <div class="permission-desc">可发送系统通知和公告</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-description" style="margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        <i class="fas fa-info-circle" style="color: var(--primary-blue); margin-right: 8px;"></i>
+                        您的权限由系统管理员统一分配和管理。如需调整权限，请联系系统管理员或部门负责人。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 登录设备标签页 -->
+            <div class="card tab-content" id="sessions-tab">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-clock"></i>
+                        <span>登录设备管理</span>
+                    </div>
+                </div>
+
+                <div class="security-grid">
+                    <div class="security-item">
+                        <div class="security-info">
+                            <h3>当前设备 (Windows 11 • Chrome)</h3>
+                            <p>当前位置: 上海市浦东新区 • 登录时间: 今天 14:32</p>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">
+                                IP地址: 192.168.1.105 • 活跃状态
+                            </div>
+                        </div>
+                        <div class="security-action">
+                                <span class="status-badge status-active">
+                                    <i class="fas fa-circle"></i>
+                                    <span>当前活跃</span>
+                                </span>
+                        </div>
+                    </div>
+
+                    <div class="security-item">
+                        <div class="security-info">
+                            <h3>iPhone 14 Pro • Safari</h3>
+                            <p>最后位置: 北京市朝阳区 • 最后登录: 昨天 20:15</p>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">
+                                IP地址: 10.0.0.25 • 已离线
+                            </div>
+                        </div>
+                        <div class="security-action">
+                            <button class="btn btn-secondary">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>退出</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="security-item">
+                        <div class="security-info">
+                            <h3>MacBook Pro • Safari</h3>
+                            <p>最后位置: 上海市浦东新区 • 最后登录: 2023-10-10 09:45</p>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">
+                                IP地址: 192.168.1.120 • 已离线
+                            </div>
+                        </div>
+                        <div class="security-action">
+                            <button class="btn btn-secondary">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>退出</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-description" style="margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        <i class="fas fa-exclamation-triangle" style="color: var(--accent-gold); margin-right: 8px;"></i>
+                        如果您发现不认识的设备或登录记录，请立即退出该设备并修改密码。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 修改个人信息模态框 -->
+<div class="modal" id="editProfileModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">编辑个人信息</div>
+            <button class="modal-close" id="closeEditProfileModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="profileForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">姓名</label>
+                        <input type="text" class="form-input" id="editName" value="陆育杰">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">部门</label>
+                        <input type="text" class="form-input" id="editDepartment" value="技术研发部">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">职位</label>
+                        <input type="text" class="form-input" id="editPosition" value="高级工程师">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" class="form-input" id="editEmail" value="lyj@hengtai-gas.com">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">手机号</label>
+                        <input type="tel" class="form-input" id="editPhone" value="138-0013-8000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">办公地址</label>
+                        <input type="text" class="form-input" id="editAddress" value="恒泰气体研发中心大楼A座5层503室">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelEditProfile">取消</button>
+            <button class="btn btn-primary" id="saveProfile">保存更改</button>
+        </div>
+    </div>
+</div>
+
+<!-- 修改密码模态框 -->
+<div class="modal" id="changePasswordModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">修改密码</div>
+            <button class="modal-close" id="closeChangePasswordModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="passwordForm">
+                <div class="form-group">
+                    <label class="form-label">当前密码</label>
+                    <input type="password" class="form-input" id="currentPassword" placeholder="请输入当前密码">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">新密码</label>
+                    <input type="password" class="form-input" id="newPassword" placeholder="请输入新密码">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">
+                        密码必须包含至少8个字符，包括字母、数字和特殊字符
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">确认新密码</label>
+                    <input type="password" class="form-input" id="confirmPassword" placeholder="请再次输入新密码">
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelChangePassword">取消</button>
+            <button class="btn btn-primary" id="savePassword">确认修改</button>
+        </div>
+    </div>
+</div>
+
+<!-- 上传头像模态框 -->
+<div class="modal" id="avatarUploadModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">上传头像</div>
+            <button class="modal-close" id="closeAvatarUploadModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div style="text-align: center; padding: 20px 0;">
+                <div class="profile-avatar" id="avatarPreview" style="width: 150px; height: 150px; margin-bottom: 25px;">
+                    陆
+                </div>
+
+                <div style="margin-bottom: 25px;">
+                    <p style="color: var(--text-secondary); margin-bottom: 15px;">
+                        支持 JPG、PNG 格式，文件大小不超过 5MB
+                    </p>
+                    <input type="file" id="avatarFileInput" accept="image/*" style="display: none;">
+                    <button class="btn btn-primary" id="selectAvatarBtn">
+                        <i class="fas fa-folder-open"></i>
+                        <span>选择图片</span>
+                    </button>
+                </div>
+
+                <div style="color: var(--text-muted); font-size: 0.9rem;">
+                    <i class="fas fa-info-circle" style="margin-right: 5px;"></i>
+                    建议使用正方形图片，尺寸不低于 300×300 像素
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancelAvatarUpload">取消</button>
+            <button class="btn btn-primary" id="uploadAvatar">上传头像</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOM元素
+    const navItems = document.querySelectorAll('.nav-item');
+    const tabContents = document.querySelectorAll('.tab-content');
+    const permissionTabs = document.querySelectorAll('[data-permission-tab]');
+    const permissionContents = document.querySelectorAll('[id$="-permissions"]');
+
+    // 模态框相关元素
+    const editProfileModal = document.getElementById('editProfileModal');
+    const changePasswordModal = document.getElementById('changePasswordModal');
+    const avatarUploadModal = document.getElementById('avatarUploadModal');
+
+    // 导航切换
+    navItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            // 移除所有活动的导航项
+            navItems.forEach(nav => nav.classList.remove('active'));
+
+            // 添加当前活动项
+            this.classList.add('active');
+
+            // 获取目标标签页
+            const targetTab = this.getAttribute('data-tab');
+
+            // 隐藏所有标签页内容
+            tabContents.forEach(content => content.classList.remove('active'));
+
+            // 显示目标标签页内容
+            const targetElement = document.getElementById(`${targetTab}-tab`);
+            if (targetElement) {
+                targetElement.classList.add('active');
+            }
+        });
+    });
+
+    // 权限选项卡切换
+    permissionTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // 移除所有活动的选项卡按钮
+            permissionTabs.forEach(t => t.classList.remove('active'));
+
+            // 添加当前活动按钮
+            this.classList.add('active');
+
+            // 隐藏所有权限内容
+            permissionContents.forEach(content => content.classList.remove('active'));
+
+            // 显示目标权限内容
+            const targetTab = this.getAttribute('data-permission-tab');
+            const targetElement = document.getElementById(`${targetTab}-permissions`);
+            if (targetElement) {
+                targetElement.classList.add('active');
+            }
+        });
+    });
+
+    // 编辑个人信息
+    document.getElementById('editProfileBtn').addEventListener('click', function() {
+        editProfileModal.style.display = 'flex';
+    });
+
+    document.getElementById('closeEditProfileModal').addEventListener('click', function() {
+        editProfileModal.style.display = 'none';
+    });
+
+    document.getElementById('cancelEditProfile').addEventListener('click', function() {
+        editProfileModal.style.display = 'none';
+    });
+
+    // 保存个人信息
+    document.getElementById('saveProfile').addEventListener('click', function() {
+        // 获取表单值
+        const name = document.getElementById('editName').value;
+        const department = document.getElementById('editDepartment').value;
+        const position = document.getElementById('editPosition').value;
+        const email = document.getElementById('editEmail').value;
+        const phone = document.getElementById('editPhone').value;
+        const address = document.getElementById('editAddress').value;
+
+        // 更新页面显示
+        document.getElementById('userName').textContent = name;
+        document.getElementById('userDepartment').textContent = department;
+        document.getElementById('userPosition').textContent = position;
+        document.getElementById('userEmail').textContent = email;
+        document.getElementById('userPhone').textContent = phone;
+        document.getElementById('userAddress').textContent = address;
+
+        // 更新头像显示（如果姓名变化）
+        const avatarElement = document.getElementById('userAvatar');
+        if (avatarElement.textContent !== name.charAt(0)) {
+            avatarElement.textContent = name.charAt(0);
+            document.getElementById('avatarPreview').textContent = name.charAt(0);
+        }
+
+        // 显示成功提示
+        showNotification('个人信息更新成功', 'success');
+
+        // 关闭模态框
+        editProfileModal.style.display = 'none';
+    });
+
+    // 可编辑字段点击事件
+    document.querySelectorAll('.info-value.editable').forEach(item => {
+        item.addEventListener('click', function() {
+            const field = this.getAttribute('data-field');
+            const currentValue = this.textContent;
+
+            // 显示编辑模态框并预填当前值
+            editProfileModal.style.display = 'flex';
+
+            // 根据字段设置焦点
+            switch(field) {
+                case 'name':
+                    document.getElementById('editName').value = currentValue;
+                    document.getElementById('editName').focus();
+                    break;
+                case 'department':
+                    document.getElementById('editDepartment').value = currentValue;
+                    document.getElementById('editDepartment').focus();
+                    break;
+                case 'position':
+                    document.getElementById('editPosition').value = currentValue;
+                    document.getElementById('editPosition').focus();
+                    break;
+                case 'email':
+                    document.getElementById('editEmail').value = currentValue;
+                    document.getElementById('editEmail').focus();
+                    break;
+                case 'phone':
+                    document.getElementById('editPhone').value = currentValue;
+                    document.getElementById('editPhone').focus();
+                    break;
+                case 'address':
+                    document.getElementById('editAddress').value = currentValue;
+                    document.getElementById('editAddress').focus();
+                    break;
+            }
+        });
+    });
+
+    // 修改密码
+    document.getElementById('changePasswordBtn').addEventListener('click', function() {
+        changePasswordModal.style.display = 'flex';
+    });
+
+    document.getElementById('closeChangePasswordModal').addEventListener('click', function() {
+        changePasswordModal.style.display = 'none';
+    });
+
+    document.getElementById('cancelChangePassword').addEventListener('click', function() {
+        changePasswordModal.style.display = 'none';
+    });
+
+    // 保存密码
+    document.getElementById('savePassword').addEventListener('click', function() {
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        // 简单验证
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            showNotification('请填写所有密码字段', 'error');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            showNotification('两次输入的新密码不一致', 'error');
+            return;
+        }
+
+        if (newPassword.length < 8) {
+            showNotification('新密码长度至少8个字符', 'error');
+            return;
+        }
+
+        // 模拟密码修改成功
+        showNotification('密码修改成功，请使用新密码登录', 'success');
+
+        // 清空表单
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmPassword').value = '';
+
+        // 关闭模态框
+        changePasswordModal.style.display = 'none';
+    });
+
+    // 上传头像
+    document.getElementById('avatarUploadBtn').addEventListener('click', function() {
+        avatarUploadModal.style.display = 'flex';
+    });
+
+    document.getElementById('closeAvatarUploadModal').addEventListener('click', function() {
+        avatarUploadModal.style.display = 'none';
+    });
+
+    document.getElementById('cancelAvatarUpload').addEventListener('click', function() {
+        avatarUploadModal.style.display = 'none';
+    });
+
+    // 选择头像图片
+    document.getElementById('selectAvatarBtn').addEventListener('click', function() {
+        document.getElementById('avatarFileInput').click();
+    });
+
+    document.getElementById('avatarFileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const avatarPreview = document.getElementById('avatarPreview');
+                avatarPreview.innerHTML = '';
+                avatarPreview.style.backgroundImage = `url(${event.target.result})`;
+                avatarPreview.style.backgroundSize = 'cover';
+                avatarPreview.style.backgroundColor = 'transparent';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // 上传头像
+    document.getElementById('uploadAvatar').addEventListener('click', function() {
+        const avatarPreview = document.getElementById('avatarPreview');
+        const userAvatar = document.getElementById('userAvatar');
+
+        // 检查是否有图片
+        if (avatarPreview.style.backgroundImage && avatarPreview.style.backgroundImage !== 'none') {
+            // 更新用户头像
+            userAvatar.innerHTML = '';
+            userAvatar.style.backgroundImage = avatarPreview.style.backgroundImage;
+            userAvatar.style.backgroundSize = 'cover';
+            userAvatar.style.backgroundColor = 'transparent';
+
+            showNotification('头像上传成功', 'success');
+            avatarUploadModal.style.display = 'none';
+        } else {
+            showNotification('请先选择头像图片', 'error');
+        }
+    });
+
+    // 切换开关事件
+    document.getElementById('twoFactorToggle').addEventListener('change', function() {
+        if (this.checked) {
+            showNotification('双重验证已启用', 'success');
+        } else {
+            if (confirm('确定要禁用双重验证吗？这会降低账户安全性。')) {
+                showNotification('双重验证已禁用', 'info');
+            } else {
+                this.checked = true;
+            }
+        }
+    });
+
+    document.getElementById('loginNotificationToggle').addEventListener('change', function() {
+        if (this.checked) {
+            showNotification('登录通知已启用', 'success');
+        } else {
+            showNotification('登录通知已禁用', 'info');
+        }
+    });
+
+    // 设备管理按钮
+    document.getElementById('manageDevicesBtn').addEventListener('click', function() {
+        // 切换到登录设备标签页
+        navItems.forEach(nav => nav.classList.remove('active'));
+        document.querySelector('[data-tab="sessions"]').classList.add('active');
+
+        tabContents.forEach(content => content.classList.remove('active'));
+        document.getElementById('sessions-tab').classList.add('active');
+    });
+
+    // 会话管理按钮
+    document.getElementById('viewSessionsBtn').addEventListener('click', function() {
+        // 切换到登录设备标签页
+        navItems.forEach(nav => nav.classList.remove('active'));
+        document.querySelector('[data-tab="sessions"]').classList.add('active');
+
+        tabContents.forEach(content => content.classList.remove('active'));
+        document.getElementById('sessions-tab').classList.add('active');
+    });
+
+    // 活动日志按钮
+    document.getElementById('viewActivityLogBtn').addEventListener('click', function() {
+        alert('账户活动日志功能正在开发中，敬请期待！');
+    });
+
+    // 退出设备按钮
+    document.querySelectorAll('.security-item .btn-secondary').forEach(btn => {
+        if (btn.textContent.includes('退出')) {
+            btn.addEventListener('click', function() {
+                const deviceName = this.closest('.security-item').querySelector('h3').textContent;
+                if (confirm(`确定要退出设备 "${deviceName}" 吗？`)) {
+                    // 模拟退出设备
+                    const item = this.closest('.security-item');
+                    item.style.opacity = '0.5';
+                    setTimeout(() => {
+                        item.style.display = 'none';
+                        showNotification('设备已成功退出', 'success');
+                    }, 300);
+                }
+            });
+        }
+    });
+
+    // 显示通知函数
+    function showNotification(message, type) {
+        // 创建通知元素
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+                position: fixed;
+                top: 30px;
+                right: 30px;
+                padding: 15px 25px;
+                border-radius: 10px;
+                backdrop-filter: blur(10px);
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                animation: slideIn 0.3s ease;
+                max-width: 400px;
+            `;
+
+        // 设置颜色
+        if (type === 'success') {
+            notification.style.background = 'rgba(82, 196, 26, 0.15)';
+            notification.style.border = '1px solid rgba(82, 196, 26, 0.3)';
+            notification.style.color = '#52c41a';
+        } else if (type === 'error') {
+            notification.style.background = 'rgba(255, 77, 79, 0.15)';
+            notification.style.border = '1px solid rgba(255, 77, 79, 0.3)';
+            notification.style.color = '#ff4d4f';
+        } else {
+            notification.style.background = 'rgba(24, 144, 255, 0.15)';
+            notification.style.border = '1px solid rgba(24, 144, 255, 0.3)';
+            notification.style.color = '#1890ff';
+        }
+
+        // 设置图标
+        let icon = 'fa-info-circle';
+        if (type === 'success') icon = 'fa-check-circle';
+        if (type === 'error') icon = 'fa-exclamation-circle';
+
+        notification.innerHTML = `
+                <i class="fas ${icon}" style="font-size: 1.2rem;"></i>
+                <span>${message}</span>
+            `;
+
+        // 添加到页面
+        document.body.appendChild(notification);
+
+        // 3秒后移除
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, 3000);
+
+        // 添加动画样式
+        if (!document.getElementById('notificationStyles')) {
+            const style = document.createElement('style');
+            style.id = 'notificationStyles';
+            style.textContent = `
+                    @keyframes slideIn {
+                        from {
+                            opacity: 0;
+                            transform: translateX(100%);
+                        }
+                        to {
+                            opacity: 1;
+                            transform: translateX(0);
+                        }
+                    }
+                    @keyframes slideOut {
+                        from {
+                            opacity: 1;
+                            transform: translateX(0);
+                        }
+                        to {
+                            opacity: 0;
+                            transform: translateX(100%);
+                        }
+                    }
+                `;
+            document.head.appendChild(style);
+        }
+    }
+
+    // 页面加载动画
+    window.addEventListener('load', function() {
+        const fadeElements = document.querySelectorAll('.fade-in');
+        fadeElements.forEach((el, index) => {
+            el.style.animationDelay = `${0.1 + index * 0.1}s`;
+        });
+    });
+</script>
+</body>
+</html>

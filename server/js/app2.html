@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>效能监督 - 恒泰气体统一身份认证平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0F1A2F;
+            --secondary-dark: #1A2745;
+            --primary-blue: #1890FF;
+            --accent-teal: #13C2C2;
+            --accent-gold: #FAAD14;
+            --accent-purple: #722ED1;
+            --accent-red: #FF4D4F;
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --transition-fast: 0.2s ease;
+            --transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                    radial-gradient(circle at 10% 20%, rgba(24, 144, 255, 0.1) 0%, transparent 20%),
+                    radial-gradient(circle at 90% 80%, rgba(19, 194, 194, 0.1) 0%, transparent 20%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            transition: var(--transition-smooth);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            color: var(--primary-blue);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .time-range-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 8px 15px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+            border: 2px dashed var(--glass-border);
+        }
+
+        .chart-placeholder {
+            padding: 40px;
+            max-width: 500px;
+        }
+
+        .chart-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .chart-placeholder h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+        }
+
+        .chart-placeholder p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .chart-description {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .health-status {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .health-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid transparent;
+            transition: var(--transition-fast);
+        }
+
+        .health-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--glass-border);
+        }
+
+        .health-service {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .health-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .health-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .healthy .health-dot {
+            background: #52c41a;
+            box-shadow: 0 0 10px rgba(82, 196, 26, 0.5);
+        }
+
+        .warning .health-dot {
+            background: var(--accent-gold);
+            box-shadow: 0 0 10px rgba(250, 173, 20, 0.5);
+        }
+
+        .critical .health-dot {
+            background: var(--accent-red);
+            box-shadow: 0 0 10px rgba(255, 77, 79, 0.5);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, rgba(24, 144, 255, 0.1), rgba(19, 194, 194, 0.1));
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: var(--transition-smooth);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(24, 144, 255, 0.15);
+        }
+
+        .metric-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-teal));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .metric-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .metric-trend {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .positive {
+            color: #52c41a;
+        }
+
+        .negative {
+            color: var(--accent-red);
+        }
+
+        .neutral {
+            color: var(--text-muted);
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glow-effect {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(24, 144, 255, 0.15) 0%, transparent 70%);
+            filter: blur(60px);
+            z-index: -1;
+        }
+
+        .glow-1 {
+            top: 10%;
+            left: 10%;
+        }
+
+        .glow-2 {
+            bottom: 10%;
+            right: 10%;
+            background: radial-gradient(circle, rgba(19, 194, 194, 0.15) 0%, transparent 70%);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 背景光效 -->
+<div class="glow-effect glow-1"></div>
+<div class="glow-effect glow-2"></div>
+
+<div class="container">
+    <div class="header fade-in">
+        <h1>效能监督</h1>
+        <p>系统运行状态监控与性能指标分析，实时掌握系统健康状态与性能趋势</p>
+    </div>
+
+    <div class="dashboard">
+        <!-- 左侧：性能趋势图表 -->
+        <div class="card fade-in" style="animation-delay: 0.1s;">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-chart-line"></i>
+                    <span>系统性能趋势</span>
+                </div>
+                <div class="card-actions">
+                    <select class="time-range-select" id="timeRange">
+                        <option value="7">最近7天</option>
+                        <option value="30" selected>最近30天</option>
+                        <option value="90">最近90天</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-placeholder">
+                    <i class="fas fa-tools"></i>
+                    <h3>图表功能正在完善中</h3>
+                </div>
+            </div>
+
+            <div class="chart-description">
+                系统性能的评估并发现数据预测，实时监控系统响应时间与并发请求数变化趋势，
+                帮助识别性能瓶颈和异常波动。当前图表功能正在开发中，敬请期待。
+            </div>
+        </div>
+
+        <!-- 右侧：服务健康状态 -->
+        <div class="card fade-in" style="animation-delay: 0.2s;">
+            <div class="card-header">
+                <div class="card-title">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>服务健康状态</span>
+                </div>
+                <div class="card-actions">
+                    <div style="font-size: 0.85rem; color: var(--text-secondary);">更新于: <span id="updateTime">14:32:45</span></div>
+                </div>
+            </div>
+
+            <div class="health-status">
+                <div class="health-item healthy">
+                    <div class="health-service">
+                        <i class="fas fa-server"></i>
+                        <span>认证服务器</span>
+                    </div>
+                    <div class="health-indicator">
+                        <div class="health-dot"></div>
+                        <span>运行正常</span>
+                    </div>
+                </div>
+
+                <div class="health-item healthy">
+                    <div class="health-service">
+                        <i class="fas fa-database"></i>
+                        <span>资源服务器</span>
+                    </div>
+                    <div class="health-indicator">
+                        <div class="health-dot"></div>
+                        <span>运行正常</span>
+                    </div>
+                </div>
+
+                <div class="health-item healthy">
+                    <div class="health-service">
+                        <i class="fas fa-desktop"></i>
+                        <span>客户端应用</span>
+                    </div>
+                    <div class="health-indicator">
+                        <div class="health-dot"></div>
+                        <span>运行正常</span>
+                    </div>
+                </div>
+
+                <div class="health-item warning">
+                    <div class="health-service">
+                        <i class="fas fa-hdd"></i>
+                        <span>数据库服务</span>
+                    </div>
+                    <div class="health-indicator">
+                        <div class="health-dot"></div>
+                        <span>响应较慢</span>
+                    </div>
+                </div>
+
+                <div class="health-item healthy">
+                    <div class="health-service">
+                        <i class="fas fa-bolt"></i>
+                        <span>Redis缓存</span>
+                    </div>
+                    <div class="health-indicator">
+                        <div class="health-dot"></div>
+                        <span>运行正常</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-description" style="margin-top: 20px;">
+                系统服务组件健康状态实时监控，绿色表示运行正常，黄色表示存在警告，
+                红色表示服务异常需要立即处理。
+            </div>
+        </div>
+    </div>
+
+    <!-- 实时监控指标 -->
+    <div class="card fade-in" style="animation-delay: 0.3s;">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>实时监控指标</span>
+            </div>
+            <div class="card-actions">
+                <button id="refreshBtn" style="background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-primary); padding: 8px 15px; border-radius: 8px; cursor: pointer; transition: var(--transition-fast);">
+                    <i class="fas fa-sync-alt"></i> 刷新数据
+                </button>
+            </div>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value" id="avgResponseTime">2.4s</div>
+                <div class="metric-label">平均响应时间</div>
+                <div class="metric-trend positive">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>↓ 0.3s 较昨日</span>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-value" id="currentUsers">156</div>
+                <div class="metric-label">当前在线用户</div>
+                <div class="metric-trend positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>↑ 12 较昨日</span>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-value" id="serviceAvailability">98.7%</div>
+                <div class="metric-label">服务可用性</div>
+                <div class="metric-trend neutral">
+                    <i class="fas fa-minus"></i>
+                    <span>→ 与昨日持平</span>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-value" id="apiCalls">3.2k</div>
+                <div class="metric-label">今日API调用</div>
+                <div class="metric-trend positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>↑ 420 较昨日</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 更新时间显示
+    function updateTimeDisplay() {
+        const now = new Date();
+        const hours = now.getHours().toString().padStart(2, '0');
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        const seconds = now.getSeconds().toString().padStart(2, '0');
+        document.getElementById('updateTime').textContent = `${hours}:${minutes}:${seconds}`;
+    }
+
+    // 更新监控指标
+    function updateMetrics() {
+        // 模拟数据更新
+        const avgResponseTime = (1.8 + Math.random() * 1.2).toFixed(1);
+        const currentUsers = Math.floor(140 + Math.random() * 40);
+        const serviceAvailability = (98 + Math.random() * 1.5).toFixed(1);
+        const apiCalls = Math.floor(2800 + Math.random() * 800);
+
+        document.getElementById('avgResponseTime').textContent = `${avgResponseTime}s`;
+        document.getElementById('currentUsers').textContent = currentUsers;
+        document.getElementById('serviceAvailability').textContent = `${serviceAvailability}%`;
+        document.getElementById('apiCalls').textContent = apiCalls.toLocaleString();
+
+        // 随机更新趋势
+        const trends = document.querySelectorAll('.metric-trend');
+        trends.forEach(trend => {
+            const random = Math.random();
+            if (random < 0.33) {
+                trend.className = 'metric-trend positive';
+                trend.innerHTML = '<i class="fas fa-arrow-up"></i> <span>↑ ' + Math.floor(Math.random() * 20) + ' 较昨日</span>';
+            } else if (random < 0.66) {
+                trend.className = 'metric-trend negative';
+                trend.innerHTML = '<i class="fas fa-arrow-down"></i> <span>↓ ' + Math.floor(Math.random() * 15) + ' 较昨日</span>';
+            } else {
+                trend.className = 'metric-trend neutral';
+                trend.innerHTML = '<i class="fas fa-minus"></i> <span>→ 与昨日持平</span>';
+            }
+        });
+
+        // 随机更新健康状态
+        const healthItems = document.querySelectorAll('.health-item');
+        healthItems.forEach(item => {
+            const random = Math.random();
+            if (random < 0.7) {
+                item.className = 'health-item healthy';
+                item.querySelector('.health-indicator span').textContent = '运行正常';
+            } else if (random < 0.9) {
+                item.className = 'health-item warning';
+                item.querySelector('.health-indicator span').textContent = '响应较慢';
+            } else {
+                item.className = 'health-item critical';
+                item.querySelector('.health-indicator span').textContent = '服务异常';
+            }
+        });
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('效能监督界面加载完成');
+
+        // 更新时间显示
+        updateTimeDisplay();
+
+        // 每10秒更新时间
+        setInterval(updateTimeDisplay, 10000);
+
+        // 时间范围选择事件
+        document.getElementById('timeRange').addEventListener('change', function() {
+            const days = parseInt(this.value);
+            // 保持选择功能，但不实际切换图表（因为图表功能正在开发中）
+        });
+
+        // 刷新按钮事件
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            // 添加旋转动画
+            const icon = this.querySelector('i');
+            icon.style.transform = 'rotate(360deg)';
+            icon.style.transition = 'transform 0.5s ease';
+
+            // 更新数据
+            updateMetrics();
+
+            // 重置图标旋转
+            setTimeout(() => {
+                icon.style.transform = 'rotate(0deg)';
+            }, 500);
+
+            // 更新显示时间
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            document.getElementById('updateTime').textContent = `${hours}:${minutes}:${seconds}`;
+        });
+
+        // 初始化指标数据
+        updateMetrics();
+
+        // 每30秒自动刷新一次数据
+        setInterval(updateMetrics, 30000);
+
+        // 添加动画效果
+        const fadeElements = document.querySelectorAll('.fade-in');
+        fadeElements.forEach((el, index) => {
+            el.style.animationDelay = `${0.1 + index * 0.1}s`;
+        });
+    });
+</script>
+</body>
+</html>
